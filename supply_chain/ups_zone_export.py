@@ -7,6 +7,10 @@ The existing ups_by_order export's "shipments" is COUNT(*) of charge lines
 (freight + fuel + surcharges), not packages. This counts PACKAGES as distinct
 tracking numbers.
 
+Reads .csv files AND .csv files inside .zip files (as the UPS watcher does).
+Months with no raw file are simply absent from the output; ups_zone_control.csv
+shows exactly which months were covered.
+
 DOUBLE-CLICK it (asks for the folder and months), or:
     python ups_zone_export.py --input "Raw UPS Files" --periods 2026-01 2026-10
 
@@ -37,7 +41,9 @@ from __future__ import annotations
 import argparse
 import csv
 import glob
+import io
 import os
+import zipfile
 import sys
 from collections import defaultdict
 
@@ -58,23 +64,40 @@ def num(s: str) -> float:
         return 0.0
 
 
+def _csv_sources(folder: str):
+    """Yield (name, text-stream) for every .csv in the folder and inside every
+    .zip (the UPS watcher accepts both, so Raw UPS Files can hold either)."""
+    paths = sorted(glob.glob(os.path.join(folder, "**", "*"), recursive=True))
+    for f in paths:
+        low = f.lower()
+        if low.endswith(".csv"):
+            with open(f, newline="", encoding="latin-1") as fh:
+                yield os.path.basename(f), fh
+        elif low.endswith(".zip"):
+            with zipfile.ZipFile(f) as z:
+                for n in sorted(z.namelist()):
+                    if n.lower().endswith(".csv"):
+                        with z.open(n) as raw:
+                            yield f"{os.path.basename(f)}:{n}", io.TextIOWrapper(raw, encoding="latin-1", newline="")
+
+
 def read_lines(folder: str):
-    files = sorted(glob.glob(os.path.join(folder, "**", "*.csv"), recursive=True))
-    if not files:
-        sys.exit(f"No .csv files under {folder}")
     owner: dict[str, str] = {}
     skipped = defaultdict(int)
-    for f in files:
-        with open(f, newline="", encoding="latin-1") as fh:
-            for row in csv.reader(fh):
-                if len(row) < MIN_COLS or row[0].strip() in ("", "Version"):
-                    continue
-                inv = row[C["invoice"]].strip()
-                first = owner.setdefault(inv, f)
-                if first != f:
-                    skipped[os.path.basename(f)] += 1
-                    continue
-                yield row
+    seen_any = False
+    for name, fh in _csv_sources(folder):
+        seen_any = True
+        for row in csv.reader(fh):
+            if len(row) < MIN_COLS or row[0].strip() in ("", "Version"):
+                continue
+            inv = row[C["invoice"]].strip()
+            first = owner.setdefault(inv, name)
+            if first != name:
+                skipped[name] += 1
+                continue
+            yield row
+    if not seen_any:
+        sys.exit(f"No .csv or .zip files under {folder}")
     for f, n in skipped.items():
         print(f"  dedup: {n:,} lines in {f} belong to invoices already read")
 
