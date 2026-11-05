@@ -46,6 +46,9 @@ CANON = {
  "FILTER CLUB - US": "DTC : FILTER CLUB - US", "TikTok - US": "DTC : TikTok - US", "Blueair": "DTC : DTC - US",
  "Filter Club - CA": "DTC : Filter Club - CA",
 }
+#: Close build config/mapping.SERIES_ALIAS_BY_ITEM (keyed by NetSuite item name),
+#: so series here match the P&L: 109413 -> "211"; 113825/113828/113831 -> "DH5i".
+SERIES_ALIAS = {"109413": "211", "113825": "DH5i", "113828": "DH5i", "113831": "DH5i"}
 PAD10 = re.compile(r"^\d{10}$")
 
 
@@ -72,6 +75,8 @@ def main():
             if r["segment"] == "cseg1":
                 seg[r["id"]] = r["name"]
     items = {r["item_id"]: r for f in glob.glob(f"{IN}/ns_so_lines/*item_master.csv") for r in csv.DictReader(open(f))}
+    for r in items.values():
+        r["series"] = SERIES_ALIAS.get(r["itemid"], r["series"]) or "(no series)"
     so = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))  # so -> (item, cseg1) -> [gsv, units]
     for f in glob.glob(f"{IN}/ns_so_lines/*so_item_lines_*.csv"):
         for r in csv.DictReader(open(f)):
@@ -99,13 +104,13 @@ def main():
         lines = so.get(k)
         base = (r["period"], r["currency"], r["ship_type"], r["zone"])
         if not lines:
-            out[base + ("UNMATCHED", "UNMATCHED", "")][1] += net
-            out[base + ("UNMATCHED", "UNMATCHED", "")][0] += pk
+            out[base + ("UNMATCHED", "UNMATCHED", "UNMATCHED")][1] += net
+            out[base + ("UNMATCHED", "UNMATCHED", "UNMATCHED")][0] += pk
             t["unmatched"] += net; continue
         g = sum(v[0] for v in lines.values())
         if g <= 0:
-            out[base + ("NO GSV", "NO GSV", "")][1] += net
-            out[base + ("NO GSV", "NO GSV", "")][0] += pk
+            out[base + ("NO GSV", "NO GSV", "NO GSV")][1] += net
+            out[base + ("NO GSV", "NO GSV", "NO GSV")][0] += pk
             t["no_gsv"] += net; continue
         for (item, c1), (gsv, _u) in lines.items():
             sh = gsv / g

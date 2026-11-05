@@ -15,3 +15,4 @@
 | 11.05.2026 | — | Canada UPS refs (0000549219) = NetSuite SO-894006549219 — verified in NetSuite on 2 refs. | Canada match now 95–97%. |
 | 11.05.2026 | — | US "BLUE1" refs: SO number sits in UPS fields 22/23 (0-idx 21/22). `ups_zone_export.py` now searches all reference fields. | US Aug 44% / Sep 40% unmatched until Brian re-runs the export. |
 | 11.05.2026 | `ups_sku/ups_sku_zone_2026.csv`, `ups_sku_tieout_2026.csv` | `supply_chain/build_ups_sku.py` applies Brian's GSV rule. | Every month ties: allocated + unmatched + no GSV = UPS total, diff 0.00. |
+| 11.05.2026 | — | Brian: "instead of SKU can you change it to ITEM SERIES?" — dashboard view now by Item Series (close series aliases applied). Packages: "Whatever is the best calc/view of the spend" → keep GSV split (series totals = real package count; $/package = true average). | `build_ups_sku.py` |
