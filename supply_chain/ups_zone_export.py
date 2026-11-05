@@ -53,6 +53,7 @@ from collections import defaultdict
 #: the package references (0-idx 21/22) — found 11.05.2026 on the Sep Y2286A
 #: invoice. First value that looks like "SO-<digits>" wins; else field 17 as is.
 REF_FIELDS = (16, 15, 22, 21, 23, 24, 25)
+VERSION = "2026-11-05 v4 (ref search + all date formats + diagnostic)"
 _SO = re.compile(r"SO-\d+")
 
 C = {"account": 1, "invoice": 5, "ship_date": 11, "tracking": 13, "so_ref": 16,
@@ -150,7 +151,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     interactive = a.input is None
     here = os.path.dirname(os.path.abspath(__file__))
-    print("UPS zone export  (read-only)")
+    print(f"UPS zone export  (read-only)  version {VERSION}")
     print(f"  script folder: {here}")
     if interactive:
         default_in = os.path.join(here, "Raw UPS Files")
@@ -176,6 +177,8 @@ def main(argv=None) -> int:
     bad_dates = defaultdict(int)
     outside = defaultdict(int)
     print(f"  {len(rows):,} invoice lines read")
+    no_so = defaultdict(lambda: [0, 0.0])
+    diag = []
     agg = defaultdict(lambda: [set(), 0.0])  # key -> [tracking set, net]
     ctl = defaultdict(lambda: [0, set(), 0.0])
     for r in rows:
@@ -195,7 +198,12 @@ def main(argv=None) -> int:
         if not z or z == "000":
             z = zone_of.get(t, z or "NONE")
         net = num(r[C["net"]])
-        k = (period, so_ref_of(r), acct, cur, st, z)
+        ref = so_ref_of(r)
+        if not ref.startswith("SO-") and r[C["ship_type"]].strip() == "SHP":
+            nk = (acct, ref[:12]); no_so[nk][0] += 1; no_so[nk][1] += net
+            if len(diag) < 300:
+                diag.append([period, acct, st] + [r[i] if i < len(r) else "" for i in range(14, 26)])
+        k = (period, ref, acct, cur, st, z)
         if t:
             agg[k][0].add(t)
         agg[k][1] += net
@@ -227,6 +235,15 @@ def main(argv=None) -> int:
         for (p, cur, st), (n, inv, net) in sorted(ctl.items()):
             w.writerow([p, cur, st, n, len(inv), round(net, 2)])
     print("  wrote ups_zone_control.csv — tie it to ups_period_totals_<month>.csv")
+    with open(os.path.join(a.out, "ups_ref_diagnostic.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["period", "account", "ship_type"] + [f"field_{i + 1}" for i in range(14, 26)])
+        w.writerows(diag)
+    top = sorted(no_so.items(), key=lambda kv: -abs(kv[1][1]))[:5]
+    if top:
+        print("  outbound lines with no SO number (account, reference): ",
+              "; ".join(f"{k[0]} {k[1]!r} {v[0]:,} lines {v[1]:,.0f}" for k, v in top))
+        print("  wrote ups_ref_diagnostic.csv (reference fields 15-26 of up to 300 such lines; no names/addresses)")
     if not by_period:
         print("  NOTE: no rows matched those months. Check the months typed and the files' ship dates.")
     print(f"  output folder: {os.path.abspath(a.out)}")
