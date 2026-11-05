@@ -53,7 +53,7 @@ from collections import defaultdict
 #: the package references (0-idx 21/22) — found 11.05.2026 on the Sep Y2286A
 #: invoice. First value that looks like "SO-<digits>" wins; else field 17 as is.
 REF_FIELDS = (16, 15, 22, 21, 23, 24, 25)
-VERSION = "2026-11-05 v4 (ref search + all date formats + diagnostic)"
+VERSION = "2026-11-05 v5 (ref search + all date formats + diagnostic + file report)"
 _SO = re.compile(r"SO-\d+")
 
 C = {"account": 1, "invoice": 5, "ship_date": 11, "tracking": 13, "so_ref": 16,
@@ -121,21 +121,28 @@ def _csv_sources(folder: str):
                             yield f"{os.path.basename(f)}:{n}", io.TextIOWrapper(raw, encoding="latin-1", newline="")
 
 
+FILE_REPORT = []  # (file, lines used, short/blank lines) — written to ups_file_report.csv
+
+
 def read_lines(folder: str):
     owner: dict[str, str] = {}
     skipped = defaultdict(int)
     seen_any = False
     for name, fh in _csv_sources(folder):
         seen_any = True
+        used = short = 0
         for row in csv.reader(fh):
             if len(row) < MIN_COLS or row[0].strip() in ("", "Version"):
+                short += 1
                 continue
+            used += 1
             inv = row[C["invoice"]].strip()
             first = owner.setdefault(inv, name)
             if first != name:
                 skipped[name] += 1
                 continue
             yield row
+        FILE_REPORT.append((name, used, short))
     if not seen_any:
         sys.exit(f"No .csv or .zip files under {folder}")
     for f, n in skipped.items():
@@ -165,6 +172,13 @@ def main(argv=None) -> int:
     n_files = sum(1 for f in glob.glob(os.path.join(a.input, "**", "*"), recursive=True)
                   if f.lower().endswith((".csv", ".zip")))
     print(f"  reading {n_files} .csv/.zip file(s) from {a.input} ...")
+    others = defaultdict(int)
+    for f in glob.glob(os.path.join(a.input, "**", "*"), recursive=True):
+        ext = os.path.splitext(f)[1].lower()
+        if os.path.isfile(f) and ext not in (".csv", ".zip"):
+            others[ext or "(no extension)"] += 1
+    if others:
+        print(f"  NOT READ (only .csv and .zip are UPS billing data): {dict(others)}")
 
     rows = list(read_lines(a.input))
     # Pass 1: zone per tracking number, from lines that carry one.
@@ -175,6 +189,7 @@ def main(argv=None) -> int:
             zone_of[t] = z
 
     bad_dates = defaultdict(int)
+    acct_month = defaultdict(lambda: [0, 0.0])
     outside = defaultdict(int)
     print(f"  {len(rows):,} invoice lines read")
     no_so = defaultdict(lambda: [0, 0.0])
@@ -191,6 +206,7 @@ def main(argv=None) -> int:
             outside[period] += 1
             continue
         acct = acct_short(r[C["account"]])
+        am = acct_month[(acct, period)]; am[0] += 1; am[1] += num(r[C["net"]])
         cur = "CAD" if acct in CANADA else "USD"
         st = r[C["ship_type"]].strip() or "NONE"
         t = r[C["tracking"]].strip()
@@ -212,6 +228,15 @@ def main(argv=None) -> int:
         c[1].add(r[C["invoice"]].strip())
         c[2] += net
 
+    print("\n  read by account / ship month (lines, net):")
+    for (acct_, per_), (n_, v_) in sorted(acct_month.items()):
+        print(f"    {acct_:<11} {per_}  {n_:>9,}  {v_:>14,.2f}")
+    other = [n for n, u, sh in FILE_REPORT if u == 0]
+    if other:
+        print(f"\n  {len(other)} file(s) gave NO usable UPS lines (wrong format or not a UPS billing file), e.g. {other[:5]}")
+    with open(os.path.join(a.out if a.out != "." else here, "ups_file_report.csv"), "w", newline="") as fh:
+        w = csv.writer(fh); w.writerow(["file", "ups_lines_used", "other_lines_skipped"]); w.writerows(FILE_REPORT)
+    print("  wrote ups_file_report.csv (every file read, and how many UPS lines it gave)")
     if bad_dates:
         print(f"  SKIPPED {sum(bad_dates.values()):,} lines with an unreadable ship date, e.g. {list(bad_dates)[:3]}")
     if outside:
