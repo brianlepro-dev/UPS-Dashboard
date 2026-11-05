@@ -1,7 +1,7 @@
 period,currency,zone_file_net,ups_db_net,coverage,status
 2026-01,USD,589230.82,589230.82,1.0,Complete
 2026-01,CAD,0.0,99202.62,0.0,No raw files
-2026-02,USD,517191.94,515916.61,1.0025,Complete
+2026-02,USD,517191.94,517191.94,1.0,Complete
 2026-02,CAD,0.0,86661.28,0.0,No raw files
 2026-03,USD,543455.66,543455.66,1.0,Complete
 2026-03,CAD,-28.96,96033.34,-0.0003,Stray lines only
