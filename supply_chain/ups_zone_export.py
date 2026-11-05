@@ -1,0 +1,151 @@
+"""ups_zone_export.py — UPS packages, zone and $ per sales order, from the RAW
+UPS invoice CSVs (the files in "Raw UPS Files\\"). READ-ONLY: never touches
+full.db or the raw files.
+
+Why raw files: full.db does not store zone (ups_loader keeps 13 columns).
+The existing ups_by_order export's "shipments" is COUNT(*) of charge lines
+(freight + fuel + surcharges), not packages. This counts PACKAGES as distinct
+tracking numbers.
+
+DOUBLE-CLICK it (asks for the folder and months), or:
+    python ups_zone_export.py --input "Raw UPS Files" --periods 2026-01 2026-10
+
+Writes, per period:  ups_zone_by_order_<YYYY-MM>.csv
+    period, so_ref, account, currency, ship_type, zone, packages, net_amount
+and one control file:  ups_zone_control.csv  (per period x currency x
+ship_type: lines, invoices, net total — to tie to ups_period_totals_*.csv)
+
+Columns read (UPS Billing Data v2.1, 0-indexed; same map as pnl/ups_loader.py
+plus zone):
+    1 account · 5 invoice_number · 11 ship_date (PERIOD) · 13 tracking
+    16 so_ref · 33 ZONE · 34 ship_type (SHP/RTN/ADJ/MIS) · 43 charge_category
+    52 NET amount (never gross col 51)
+Zone column verified 11.05.2026 on Invoice_000000Y2286A376_091226.csv:
+PA->PA 002, PA->MA 004, PA->IL 005, PA->CA 008, HI 046, PR 045.
+
+Rules kept from the close (BUILD_SPEC / DATABASE_NOTE):
+  * net = col 52; period = ship-date month; Canada accounts are CAD (FX is
+    applied downstream, not here).
+  * Dedup on invoice_number: an invoice already read from another file is
+    skipped ENTIRELY.
+  * A line with no zone (ADJ / surcharge lines) takes the zone of its
+    tracking number's freight line when one exists; otherwise zone = "NONE".
+  * Output has NO names or addresses (raw files carry consignee PII).
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import glob
+import os
+import sys
+from collections import defaultdict
+
+C = {"account": 1, "invoice": 5, "ship_date": 11, "tracking": 13, "so_ref": 16,
+     "zone": 33, "ship_type": 34, "charge_category": 43, "net": 52}
+MIN_COLS = max(C.values()) + 1
+CANADA = {"229R8R", "X993Y0"}
+
+
+def acct_short(raw: str) -> str:
+    return raw.strip().lstrip("0") or raw.strip()
+
+
+def num(s: str) -> float:
+    try:
+        return float(s.replace(",", "")) if s.strip() else 0.0
+    except ValueError:
+        return 0.0
+
+
+def read_lines(folder: str):
+    files = sorted(glob.glob(os.path.join(folder, "**", "*.csv"), recursive=True))
+    if not files:
+        sys.exit(f"No .csv files under {folder}")
+    owner: dict[str, str] = {}
+    skipped = defaultdict(int)
+    for f in files:
+        with open(f, newline="", encoding="latin-1") as fh:
+            for row in csv.reader(fh):
+                if len(row) < MIN_COLS or row[0].strip() in ("", "Version"):
+                    continue
+                inv = row[C["invoice"]].strip()
+                first = owner.setdefault(inv, f)
+                if first != f:
+                    skipped[os.path.basename(f)] += 1
+                    continue
+                yield row
+    for f, n in skipped.items():
+        print(f"  dedup: {n:,} lines in {f} belong to invoices already read")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--input", help='folder of raw UPS CSVs (e.g. "Raw UPS Files")')
+    ap.add_argument("--periods", nargs="*", help="YYYY-MM months to write (default: all)")
+    ap.add_argument("--out", default=".", help="output folder")
+    a = ap.parse_args(argv)
+    interactive = a.input is None
+    if interactive:
+        a.input = input('Folder of raw UPS files [Raw UPS Files]: ').strip() or "Raw UPS Files"
+        p = input("Months, e.g. 2026-01 2026-10 (blank = all): ").strip()
+        a.periods = p.split() if p else None
+
+    rows = list(read_lines(a.input))
+    # Pass 1: zone per tracking number, from lines that carry one.
+    zone_of: dict[str, str] = {}
+    for r in rows:
+        z, t = r[C["zone"]].strip(), r[C["tracking"]].strip()
+        if t and z and z != "000" and t not in zone_of:
+            zone_of[t] = z
+
+    agg = defaultdict(lambda: [set(), 0.0])  # key -> [tracking set, net]
+    ctl = defaultdict(lambda: [0, set(), 0.0])
+    for r in rows:
+        sd = r[C["ship_date"]].strip()
+        period = sd[:7] if len(sd) >= 7 and sd[4] == "-" else ""
+        if not period or (a.periods and period not in a.periods):
+            continue
+        acct = acct_short(r[C["account"]])
+        cur = "CAD" if acct in CANADA else "USD"
+        st = r[C["ship_type"]].strip() or "NONE"
+        t = r[C["tracking"]].strip()
+        z = r[C["zone"]].strip()
+        if not z or z == "000":
+            z = zone_of.get(t, z or "NONE")
+        net = num(r[C["net"]])
+        k = (period, r[C["so_ref"]].strip(), acct, cur, st, z)
+        if t:
+            agg[k][0].add(t)
+        agg[k][1] += net
+        c = ctl[(period, cur, st)]
+        c[0] += 1
+        c[1].add(r[C["invoice"]].strip())
+        c[2] += net
+
+    os.makedirs(a.out, exist_ok=True)
+    by_period = defaultdict(list)
+    for (period, so, acct, cur, st, z), (trk, net) in agg.items():
+        by_period[period].append([period, so, acct, cur, st, z,
+                                  len(trk) if st in ("SHP", "RTN") else 0, round(net, 2)])
+    for period, out in sorted(by_period.items()):
+        path = os.path.join(a.out, f"ups_zone_by_order_{period}.csv")
+        with open(path, "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["period", "so_ref", "account", "currency", "ship_type", "zone",
+                        "packages", "net_amount"])
+            w.writerows(sorted(out))
+        print(f"  wrote {path}  ({len(out):,} rows)")
+    with open(os.path.join(a.out, "ups_zone_control.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["period", "currency", "ship_type", "lines", "invoices", "net_amount"])
+        for (p, cur, st), (n, inv, net) in sorted(ctl.items()):
+            w.writerow([p, cur, st, n, len(inv), round(net, 2)])
+    print("  wrote ups_zone_control.csv — tie it to ups_period_totals_<month>.csv")
+    if interactive:
+        input("Done. Press Enter to close.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
