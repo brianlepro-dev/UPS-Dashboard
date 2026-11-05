@@ -107,12 +107,24 @@ def main(argv=None) -> int:
     ap.add_argument("--input", help='folder of raw UPS CSVs (e.g. "Raw UPS Files")')
     ap.add_argument("--periods", nargs="*", help="YYYY-MM months to write (default: all)")
     ap.add_argument("--out", default=".", help="output folder")
+    ap.add_argument("--no-pause", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     interactive = a.input is None
+    here = os.path.dirname(os.path.abspath(__file__))
+    print("UPS zone export  (read-only)")
+    print(f"  script folder: {here}")
     if interactive:
-        a.input = input('Folder of raw UPS files [Raw UPS Files]: ').strip() or "Raw UPS Files"
-        p = input("Months, e.g. 2026-01 2026-10 (blank = all): ").strip()
+        default_in = os.path.join(here, "Raw UPS Files")
+        a.input = input(f"Folder of raw UPS files [{default_in}]: ").strip().strip('"') or default_in
+        p = input("Months, e.g. 2026-01 2026-02 ... (blank = all months found): ").strip()
         a.periods = p.split() if p else None
+        if a.out == ".":
+            a.out = here
+    if not os.path.isdir(a.input):
+        raise SystemExit(f"Folder not found: {a.input}")
+    n_files = sum(1 for f in glob.glob(os.path.join(a.input, "**", "*"), recursive=True)
+                  if f.lower().endswith((".csv", ".zip")))
+    print(f"  reading {n_files} .csv/.zip file(s) from {a.input} ...")
 
     rows = list(read_lines(a.input))
     # Pass 1: zone per tracking number, from lines that carry one.
@@ -165,10 +177,25 @@ def main(argv=None) -> int:
         for (p, cur, st), (n, inv, net) in sorted(ctl.items()):
             w.writerow([p, cur, st, n, len(inv), round(net, 2)])
     print("  wrote ups_zone_control.csv — tie it to ups_period_totals_<month>.csv")
-    if interactive:
-        input("Done. Press Enter to close.")
+    if not by_period:
+        print("  NOTE: no rows matched those months. Check the months typed and the files' ship dates.")
+    print(f"  output folder: {os.path.abspath(a.out)}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # Double-clicked: keep the window open on success AND on any error,
+    # so a failure is shown instead of the window just vanishing.
+    pause = len(sys.argv) == 1
+    code = 1
+    try:
+        code = main()
+    except SystemExit as e:
+        print(f"\nSTOPPED: {e}" if e.code not in (0, None) else "")
+    except Exception:
+        import traceback
+        print("\nERROR — please send Claude this text:")
+        traceback.print_exc()
+    if pause:
+        input("\nPress Enter to close.")
+    sys.exit(code)
