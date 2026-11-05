@@ -138,7 +138,7 @@ def main() -> int:
         raise SystemExit("\nSTOP: the database is not exactly as the 11.05.2026 load left it "
                          "(another load may have run). NOTHING CHANGED. Send Claude this window.")
 
-    if input("\nType YES to back up full.db and repair it: ").strip() != "YES":
+    if input("\nType YES to back up full.db and repair it: ").strip().upper() != "YES":
         con.close()
         raise SystemExit("Cancelled. Nothing changed.")
     con.close()
