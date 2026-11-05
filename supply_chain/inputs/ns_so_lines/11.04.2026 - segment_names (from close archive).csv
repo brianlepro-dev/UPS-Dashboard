@@ -1,0 +1,44 @@
+segment,id,name
+cseg1,2,Amazon - CA
+cseg1,9,DTC - US
+cseg1,10,FILTER CLUB - US
+cseg1,11,Amazon - US
+cseg1,12,Brick n Mortar - US
+cseg1,13,Club - US
+cseg1,14,Club.com - US
+cseg1,15,Pure Play - US
+cseg1,16,Retail.com - US
+cseg1,18,BTB
+cseg1,19,DTC - CA
+cseg1,21,Filter Club - CA
+cseg1,22,TikTok - US
+cseg1,24,Omni - US
+cseg1,26,Other
+cseg1,27,Omni - CA
+cseg4,1,Omni
+cseg4,2,PurePlay
+cseg4,3,End Consumer
+cseg4,4,B2B
+cseg4,7,AMAZON - US
+cseg4,8,AMAZON - CA
+cseg4,9,AMAZON - CA DI
+cseg4,10,AMAZON - US DI
+cseg4,11,B2B DIRECT
+cseg4,12,B2B DISTRIBUTOR
+cseg4,14,BEST BUY - US
+cseg4,15,BEST BUY - CA
+cseg4,16,DTC - CA
+cseg4,17,CANADA OTHER
+cseg4,18,CANADIAN TIRE
+cseg4,19,COSTCO
+cseg4,21,COSTCO - US DI
+cseg4,22,DTC - US
+cseg4,23,HOME DEPOT - CA
+cseg4,24,SAMS CLUB
+cseg4,25,TARGET
+cseg4,26,Other - US
+cseg4,27,WALMART
+cseg4,28,TIKTOK SHOP
+cseg4,30,HOME DEPOT - US
+cseg4,31,FILTER CLUB - CA
+cseg4,32,FILTER CLUB - US

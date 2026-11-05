@@ -22,7 +22,7 @@ ship_type: lines, invoices, net total — to tie to ups_period_totals_*.csv)
 Columns read (UPS Billing Data v2.1, 0-indexed; same map as pnl/ups_loader.py
 plus zone):
     1 account · 5 invoice_number · 11 ship_date (PERIOD) · 13 tracking
-    16 so_ref · 33 ZONE · 34 ship_type (SHP/RTN/ADJ/MIS) · 43 charge_category
+    16 so_ref (falls back to 15/21-25 when 16 is not an SO, see REF_FIELDS) · 33 ZONE · 34 ship_type (SHP/RTN/ADJ/MIS) · 43 charge_category
     52 NET amount (never gross col 51)
 Zone column verified 11.05.2026 on Invoice_000000Y2286A376_091226.csv:
 PA->PA 002, PA->MA 004, PA->IL 005, PA->CA 008, HI 046, PR 045.
@@ -47,6 +47,13 @@ import re
 import zipfile
 import sys
 from collections import defaultdict
+
+#: Reference fields searched for the NetSuite sales order number, in order.
+#: Some shippers put a site code ("BLUE1") in field 17 (0-idx 16) and the SO in
+#: the package references (0-idx 21/22) — found 11.05.2026 on the Sep Y2286A
+#: invoice. First value that looks like "SO-<digits>" wins; else field 17 as is.
+REF_FIELDS = (16, 15, 22, 21, 23, 24, 25)
+_SO = re.compile(r"SO-\d+")
 
 C = {"account": 1, "invoice": 5, "ship_date": 11, "tracking": 13, "so_ref": 16,
      "zone": 33, "ship_type": 34, "charge_category": 43, "net": 52}
@@ -74,6 +81,15 @@ def norm_date(raw: str):
     if m:
         return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
     return None
+
+
+def so_ref_of(r) -> str:
+    for i in REF_FIELDS:
+        if i < len(r):
+            m = _SO.search(r[i])
+            if m:
+                return m.group(0)
+    return r[C["so_ref"]].strip()
 
 
 def acct_short(raw: str) -> str:
@@ -179,7 +195,7 @@ def main(argv=None) -> int:
         if not z or z == "000":
             z = zone_of.get(t, z or "NONE")
         net = num(r[C["net"]])
-        k = (period, r[C["so_ref"]].strip(), acct, cur, st, z)
+        k = (period, so_ref_of(r), acct, cur, st, z)
         if t:
             agg[k][0].add(t)
         agg[k][1] += net

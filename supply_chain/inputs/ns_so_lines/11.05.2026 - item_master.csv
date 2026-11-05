@@ -1,0 +1,352 @@
+item_id,itemid,displayname,series,itemtype
+8,501PFK,Blueair 500/600 Series Particle Filter Set,500/600,InvtPart
+10,402PF,Blueair 400 Series Particle Filter,400,InvtPart
+122,201PF,Blueair 200 Series Particle Filter,200,InvtPart
+1012,Discounts,,,Discount
+1091,FsensePAC,Sense Particle Filter Kit (2),Sense/Sense+,InvtPart
+1415,FProPA,Blueair Pro Particle Filter,Pro M/L/XL,InvtPart
+1417,FProCA,Blueair Pro Carbon + Filter,Pro M/L/XL,InvtPart
+1574,AAware Discount,AAware Discount,,Discount
+1705,F211PACF101652,211+ PAC Foldable Filter,211+,InvtPart
+1707,F121PACF101653,121 PAC Honeycomb Foldable Filter (121 Extra Protection),121,InvtPart
+1709,ABLA411ClothBY,Prefilter Buff Yellow for Pure 411,411,InvtPart
+1710,ABLA411ClothCP,Prefilter Crystal Pink for Pure 411,411,InvtPart
+1712,ABLA411ClothDS,Prefilter Dark Shadow for Pure 411,411,InvtPart
+1713,ABLA411ClothLR,Prefilter Lunar Rock for Pure 411,411,InvtPart
+1737,ABLA121ClothDB,Prefilter Diva Blue for Pure 121,121,InvtPart
+1738,ABLA121ClothDS,Prefilter Dark Shadow for Pure 121,121,InvtPart
+1739,ABLA121ClothLR,Prefilter Lunar Rock for Pure 121,121,InvtPart
+1740,ABLA121ClothBY,Prefilter Buff Yellow for Pure 121,121,InvtPart
+1851,102174,English/French 411 PAC Foldable Filter,411,InvtPart
+1907,201DPF,Blueair 200 Series DualProtection Filter,200,InvtPart
+1908,402DPF,Blueair 400 Series DualProtection Filter,400,InvtPart
+1909,501DPF,Blueair 500 and 600 Series DualProtection Filter,500/600,InvtPart
+1917,SFCC,SFCC,,Discount
+1924,201PF - Filter Subscription,,,Service
+1926,201DPF - Filter Subscription,,,Service
+1927,402DPF - Filter Subscription,,,Service
+1928,F411PACF102174 - Filter Subscription,Blue Pure 411/411+/411 Auto Particle + Carbon filter subscription,,Service
+1929,402PF - Filter Subscription,,,Service
+1930,FsensePAC - Filter Subscription,,,Service
+1931,F121PACF101653 - Filter Subscription,,,Service
+1932,501PFK - Filter Subscription,,,Service
+1933,501DPF - Filter Subscription,,,Service
+1934,F211PACF101652 - Filter Subscription,Blue Pure 211+(non-auto) Particle + Carbon filter subscription,,Service
+2121,ABLA211ClothBY,Prefilter Buff Yellow for Pure 211,211,InvtPart
+2122,ABLA211ClothCP,Prefilter Crystal Pink for Pure 211,211,InvtPart
+2123,ABLA211ClothDB,Prefilter Diva Blue for Pure 211,211,InvtPart
+2125,ABLA211ClothDS,Prefilter Dark Shadow for Pure 211,211,InvtPart
+2126,ABLA211ClothLR,Prefilter Lunar Rock for Pure 211,211,InvtPart
+2149,F121PACF104507,121 PAC Foldable Filter (New),121,InvtPart
+2170,F200DPF103768 (Direct Import Only),F200DPF103768 (Direct Import Only),200,NonInvtPart
+2172,F500600DPF103770 (Direct Import Only),F500600DPF103770 (Direct Import Only),500/600,NonInvtPart
+2180,F121PACF104507 - Filter Subscription,,,Service
+2185,ABLAFANCLOTHDS,Blue Pure Fan prefilter - dark shadow,Pure Fan 1.0,InvtPart
+2186,ABLAFANCLOTHLR,Blue Pure Fan prefilter - lunar rock,Pure Fan 1.0,InvtPart
+2190,ABLA411PLUSCLOTHDS,Prefilter Dark Shadow for 411+,411+,InvtPart
+2191,ABLA411PLUSCLOTHLR,Prefilter Lunar Rock for 411+,411+,InvtPart
+2192,ABLA411PLUSCLOTHBY,Prefilter Buff Yellow for 411+,411+,InvtPart
+2194,ABLA411PLUSCLOTHCP,Prefilter Crystal Pink for 411+,411+,InvtPart
+2196,FFANPACF100930,Replacement Pollen filter for Blue Pure fan,Pure Fan 1.0,InvtPart
+2203,FFANPACF100930 - Filter Subscription,,,Service
+2213,F7400,Replacement filter SmartFilter 7400,7400,InvtPart
+2214,F7700,Replacement filter SmartFilter 7700,7700,InvtPart
+2216,F311PACF105618,"PAC filter Pure 311 Auto, US, CA",311 Auto,InvtPart
+2219,ABLA411AUTOCLOTHAT,Replacement prefilter Arctic Trail for Blue Pure 411 Auto,411 Auto,InvtPart
+2220,ABLA411AUTOCLOTHNW,Replacement prefilter Night Waves for Blue Pure 411 Auto,411 Auto,InvtPart
+2221,ABLA411AUTOCLOTHAL,Replacement prefilter Aurora Light for Blue Pure 411 Auto,411 Auto,InvtPart
+2222,ABLA411AUTOCLOTHAS,Replacement prefilter Archipelago Sand for Blue Pure 411 Auto,411 Auto,InvtPart
+2223,ABLA411AUTOCLOTHWR,Replacement prefilter Winter Reed for Blue Pure 411 Auto,411 Auto,InvtPart
+2224,ABLA311AUTOCLOTHAT,Replacement prefilter Arctic Trail for Blue Pure 311 Auto,311 Auto,InvtPart
+2225,ABLA311AUTOCLOTHNW,Replacement prefilter Night Waves for Blue Pure 311 Auto,311 Auto,InvtPart
+2226,ABLA311AUTOCLOTHAL,Replacement prefilter Aurora Light for Blue Pure 311 Auto,311 Auto,InvtPart
+2227,ABLA311AUTOCLOTHAS,Replacement prefilter Archipelago Sand for Blue Pure 311 Auto,311 Auto,InvtPart
+2228,ABLA311AUTOCLOTHWR,Replacement prefilter Winter Reed for Blue Pure 311 Auto,311 Auto,InvtPart
+2241,F5200,Replacement filter Blueair DustMagnet 5200,5200I,InvtPart
+2242,F5400,Replacement filter Blueair DustMagnet 5400,5400,InvtPart
+2243,F311PACF105618 - Filter Subscription,Blue Pure 311 Auto Particle + Carbon filter subscription,,Service
+2244,F5200 - Filter Subscription,,,Service
+2245,106322 - F5400 - Filter Subscription,,,Service
+2246,106155 - F7400 - Filter Subscription,,,Service
+2247,F7700 - Filter Subscription,,,Service
+2263,F211PACF106236,Replacement Particle + Carbon filter for Blue Pure 211+ Auto,211+ Auto,InvtPart
+2264,ABLA211AUTOCLOTHAT,Replacement prefilter Arctic Trail for Blue Pure 211+ Auto,211+ Auto,InvtPart
+2265,ABLA211AUTOCLOTHNW,Replacement prefilter Night Waves for Blue Pure 211+ Auto,211+ Auto,InvtPart
+2266,ABLA211AUTOCLOTHAL,Replacement prefilter Aurora Light for Blue Pure 211+ Auto,211+ Auto,InvtPart
+2267,ABLA211AUTOCLOTHAS,Replacement prefilter Archipelago Sand for Blue Pure 211+ Auto,211+ Auto,InvtPart
+2268,ABLA211AUTOCLOTHWR,Replacement prefilter Winter Reed for Blue Pure 211+ Auto,211+ Auto,InvtPart
+2302,Discount 20%,,,Discount
+2309,FFANPACF107075,Blueair Replacement Particle filter for Pure Fan Auto,Pure Fan 2.0,InvtPart
+2310,ABLAFANAUTOCLOTHAT,Blueair Replacement prefilter Arctic Trail for Pure Fan Auto,Pure Fan 2.0,InvtPart
+2312,ABLAFANAUTOCLOTHAL,Blueair Replacement prefilter Aurora Light for Pure Fan Auto,Pure Fan 2.0,InvtPart
+2313,ABLAFANAUTOCLOTHAS,Blueair Replacement prefilter Archipelago Sand for Pure Fan Auto,Pure Fan 2.0,InvtPart
+2420,5440i,"Blueair DustMagnet 5440i,100-240V with Sandwich Filter",5400,InvtPart
+2954,7470i,"Blueair Protect 7470i, 100-127V, 50/60Hz with SmartFilter",7470I,InvtPart
+3122,F211PACF106236 - Filter Subscription,Blue Pure 211+ Auto Particle + Carbon filter subscription,,Service
+3124,Discount 40%,,,Discount
+3182,Discount 25%,Discount 25%,,Discount
+3212,108222,Blue 411 Particle w/Carbon Foldable Filter ADI,411,NonInvtPart
+3235,F311PACF108589,"PAC filter Pure 311, US, CA",311,InvtPart
+3237,ABLA311ClothAT,"Prefilter Arctic Trail for Blue Pure 311, US/CA",311,InvtPart
+3238,ABLA311ClothNW,"Prefilter Night Waves for Blue Pure 311, US/CA",311,InvtPart
+3241,ABLA311ClothWR,"Prefilter Winter Reed for Blue Pure 311, US/CA",311,InvtPart
+3360,F211PASB109168,SmokeBlock filter for Blue Pure 211 + Series,211+,InvtPart
+3361,F311PASB109169,SmokeBlock filter for Blue Pure 311 Series,311 Auto,InvtPart
+3362,F411PASB109170,SmokeBlock filter for Blue Pure 411 Series,411,InvtPart
+3387,F311PASB109169 - Filter Subscription,Blue Pure 311 Auto SmokeBlock filter subscription,,Service
+3388,109170 - F411PASB109170 - Filter Subscription,Blue Pure 411/411+/411 Auto SmokeBlock filter subscription,,Service
+3390,F211PASB109168 - Filter Subscription,Blue Pure 211/211+ Series SmokeBlock filter subscription,,Service
+3432,F311PACF108589 - Filter Subscription,Blue Pure 311(non-auto) Particle + Carbon filter subscription,311,Service
+3538,110057,Blue Pure 411i Max 100 - 120V PAC filter Fog pre-filter,411i Max,InvtPart
+3539,110092,Blue Pure 311i Max 100 - 120V PAC filter Fog pre-filter,311i Max,InvtPart
+3540,109539,Blue Pure 311i+ Max 100 - 120V PAC filter Fog pre-filter,311i+ Max,InvtPart
+3541,110059,Blue 211i Max 100 - 120V PAC filter Fog pre-filter,211i Max,InvtPart
+3555,110036,F4MAX replacement PAC filter for 411MAX series (3250XX),411i Max,InvtPart
+3556,110037,F3MAX replacement PAC filter for 311i Max (3350i),311i Max,InvtPart
+3557,110038,F3MAX+ replacement PAC filter for 311i+ Max (3450i),311i+ Max,InvtPart
+3558,110039,F2MAX replacement PAC filter for 211i Max (3650i),211i Max,InvtPart
+3560,109994,"Blue Pure 511 100-120V with PAC filter, Arctic Trail",511,InvtPart
+3562,110009,Replacement PAC filter for Blue Pure 511,511,InvtPart
+3563,110040,Fabric pre-filter Sand (pink) 411MAX/32XX,411i Max,InvtPart
+3564,110044,Fabric pre-filter Limestone (beige) 411MAX/32XX,411i Max,InvtPart
+3565,110048,Fabric pre-filter Fog (grey) 411MAX/32XX,411i Max,InvtPart
+3566,110052,Fabric pre-filter Moss (green) 411MAX/32XX,411i Max,InvtPart
+3567,110041,Fabric pre-filter Sand (pink) 311i Max/3350i,311i Max,InvtPart
+3568,110045,Fabric pre-filter Limestone (beige) 311i Max/3350i,311i Max,InvtPart
+3569,110049,Fabric pre-filter Fog (grey) 311i Max/3350i,311i Max,InvtPart
+3570,110053,Fabric pre-filter Moss (green) 311i Max/3350i,311i Max,InvtPart
+3571,110042,Fabric pre-filter Sand (pink) 311i+ Max/3450i,311i+ Max,InvtPart
+3572,110046,Fabric pre-filter Limestone (beige) 311i+ Max/3450i,311i+ Max,InvtPart
+3573,110050,Fabric pre-filter Fog (grey) 311i+ Max/3450i,311i+ Max,InvtPart
+3574,110054,Fabric pre-filter Moss (green) 311i+ Max/3450i,311i+ Max,InvtPart
+3575,110043,Fabric pre-filter Sand (pink) 211i+ Max/3650i,211i Max,InvtPart
+3576,110047,Fabric pre-filter Limestone (beige) 211i+ Max/3650i,211i Max,InvtPart
+3577,110051,Fabric pre-filter Fog (grey) 211i+ Max/3650i,211i Max,InvtPart
+3578,110055,Fabric pre-filter Moss (green) 211i+ Max/3650i,211i Max,InvtPart
+3589,105237,Wheel complete for 500/600 series. Complete with metal part #SP500600WHEEL,500/600,InvtPart
+3593,110010,Fabric pre-filter Arctic Trail for Blue Pure 511,511,InvtPart
+3594,110011,Fabric pre-filter Night Waves for Blue Pure 511,511,InvtPart
+3595,110012,Fabric pre-filter Winter Reed for Blue Pure 511,511,InvtPart
+3598,110035,ADI Blue 211i Max 100 - 120V PAC filter Fog pre-filter,211i Max,NonInvtPart
+3600,110033,ADI Blue Pure 311i Max 100 - 120V PAC filter Fog,311i Max,NonInvtPart
+3603,110017,"Blue Pure 511 100-120V with PAC filter, Arctic Trail ADI",511,NonInvtPart
+3604,110018,Replacement PAC filter for Blue Pure 511 ADI,511,NonInvtPart
+3605,109411,311 Auto Filter ADI,311 Auto,NonInvtPart
+3606,109412,211+ Auto Filter ADI,211+ Auto,NonInvtPart
+3607,109413,211+ Filter ADI,211+,NonInvtPart
+3608,109414,411 Filter ADI,411,NonInvtPart
+3609,110036 - Filter Subscription,411i Max/411a Max Particle + Carbon Filter Subscription,411i Max,Service
+3610,110037 - Filter Subscription,Blue Pure 311i Max Particle + Carbon Filter Subscription,311i Max,Service
+3611,110038 - Filter Subscription,311i+ Max Particle + Carbon Filter Subscription,311i+ Max,Service
+3612,110039 - Filter Subscription,211i Max Particle + Carbon Filter Subscription,,Service
+3636,110290,Spare part Filter cage Blue 3650i/211i Max,211i Max,InvtPart
+3638,110300,Spare part Filter cage Blue 3450i/311i+ Max,311i Max,InvtPart
+3639,110317,Spare part Filter cage Blue 3350i/311i Max,311i Max,InvtPart
+3640,Discount 15%,,,Discount
+3641,110009 - Filter Subscription,Blue Pure 511 Particle + Carbon filter subscription,,Service
+3648,HD 1.25% IBX Allowance,,,Discount
+3650,110673,Replacement AllergenBlock filter for Blue Pure 211+ Series,211+,InvtPart
+3651,110672,Replacement AllergenBlock filter for Blue Pure 311 Auto,311 Auto,InvtPart
+3652,110671,Replacement AllergenBlock filter for Blue Pure 411/411+/411 Auto,411,InvtPart
+3654,110688,Blue Pure Mini Max with PAC filter 100 - 120V Fog pre-filter,Mini Max,InvtPart
+3656,110829,Blue Pure 311i Max 100 - 120V PAC filter Seabed pre-filter (BestBuy Exclusive),311i Max,InvtPart
+3669,110871,Replacement Particle + Carbon Filter for Blue Pure Mini Max,Mini Max,InvtPart
+3670,110872,Replacement prefilter Stockholm Fog for Blue Pure Mini Max,Mini Max,InvtPart
+3671,110878,Replacement prefilter Limestone for Blue Pure Mini Max,Mini Max,InvtPart
+3687,110673 - Filter Subscription,Blue Pure 211/211+ Series AllergenBlock filter subscription,,Service
+3688,110672 - Filter Subscription,Blue Pure 311 Auto AllergenBlock filter subscription,311,Service
+3698,111176,Blue Pure Mini Max Twin Pack,Mini Max,Assembly
+3700,111234,SmokeBlock Replacement Filter for 211i Max,211i Max,InvtPart
+3701,111235,SmokeBlock Replacement Filter for 311i+ Max,311i+ Max,InvtPart
+3702,111236,SmokeBlock Replacement Filter for 311i Max,311i Max,InvtPart
+3703,111237,SmokeBlock Replacement Filter for 411a Max - 411i Max,411i Max,InvtPart
+3704,111238,SmokeBlock Replacement Filter for Mini Max,Mini Max,InvtPart
+3705,111226,AllergenBlock Replacement Filter for 211i Max,211i Max,InvtPart
+3706,111227,AllergenBlock Replacement Filter for 311i+ Max,311i+ Max,InvtPart
+3707,111228,AllergenBlock Replacement Filter for 311i Max,311i Max,InvtPart
+3708,111230,AllergenBlock Replacement Filter for 411a Max - 411i Max,411i Max,InvtPart
+3709,111231,AllergenBlock Replacement Filter for Mini Max,Mini Max,InvtPart
+3710,111178,Blue Pure 511i Max 100-120V with PAC filter,511i Max,InvtPart
+3711,111179,F5MAX replacement PAC filter for 511i Max,511i Max,InvtPart
+3712,111308,"(ADI)Blue Pure Mini Max with PAC filter 100 - 120V, Stockholm Fog",Mini Max,NonInvtPart
+3713,111309,(ADI)F3MAX+ replacement PAC filter for 311i+ Max (3450i),311i+ Max,NonInvtPart
+3714,111310,(ADI)F3MAX replacement PAC filter for 311i Max (3350i),311i Max,NonInvtPart
+3715,111311,(ADI)F2MAX replacement PAC filter for 211i Max (3650i),211i Max,NonInvtPart
+3716,111312,(ADI)F4MAX replacement PAC filter for 411MAX series (3250XX),411i Max,NonInvtPart
+3717,111277,F5MAX replacement AllergenBlock filter for 511i Max,511i Max,InvtPart
+3718,111276,F5MAX replacement SmokeBlock filter for 511i Max,511i Max,InvtPart
+3719,111359,Fabric pre-filter Fog (grey) 511iMax/3150i,511i Max,InvtPart
+3720,111360,Fabric pre-filter Limestone (beige) 511iMax/3150i,511i Max,InvtPart
+3721,111361,Fabric pre-filter Moss (green) 511iMax/3150i,511i Max,InvtPart
+3722,111362,Fabric pre-filter Sand (pink) 511iMax/3150i,511i Max,InvtPart
+3729,111170,Classic Pro CP7i/6700i with PAC Filter 120V,CP7i,InvtPart
+3730,111380,Replacement filter for Classic Pro CP7i/6700i,CP7i,InvtPart
+3731,111231 - Filter Subscription,Mini Max AllergenBlock Filter Subscription,Mini Max,Service
+3732,111230 - Filter Subscription,411i Max/411a Max AllergenBlock Filter Subscription,411i Max,Service
+3733,111237 - Filter Subscription,411i Max/411a Max SmokeBlock Filter Subscription,411i Max,Service
+3734,111238 - Filter Subscription,Mini Max SmokeBlock Filter Subscription,Mini Max,Service
+3739,110871 - Filter Subscription,Mini Max Particle + Carbon Filter Subscription,Mini Max,Service
+3740,111179 - Filter Subscription,511i Max Particle + Carbon Filter Subscription,511i Max,Service
+3742,111276 - Filter Subscription,511i Max SmokeBlock Filter Subscription,511i Max,Service
+3744,111277 - Filter Subscription,511i Max AllergenBlock Filter Subscription,511i Max,Service
+3746,110671 - Filter Subscription,Blue Pure 411/411+/411 Auto AllergenBlock filter subscription,,Service
+3747,111226 - Filter Subscription,211i Max AllergenBlock Filter Subscription,,Service
+3748,111234 - Filter Subscription,211i Max SmokeBlock Filter Subscription,,Service
+3749,111228 - Filter Subscription,311i Max AllergenBlock Filter Subscription,311i Max,Service
+3750,111236 - Filter Subscription,311i Max SmokeBlock Filter Subscription,311i Max,Service
+3751,111227 - Filter Subscription,311i+ Max AllergenBlock Filter Subscription,311i+ Max,Service
+3752,111235 - Filter Subscription,311i+ Max SmokeBlock Filter Subscription,311i+ Max,Service
+3753,111380 - Filter Subscription,Classic Pro CP7i/6700i Filter Subscription,CP7i,Service
+3755,111633,"H35i, Humidifier, Evaporative, 3.5L, 100-240V, Wick Filter",H35i,InvtPart
+3756,111687,H35i Humidifier Replacement Wick Filter,H35i,InvtPart
+3779,111687 - Filter Subscription,H35i Humidifier Replacement Wick Filter Subscription,H35i,Service
+3781,111783,"Blueair 3-in-1 T10i, Small, US+CA, retail offline, 100-120V",T10i,InvtPart
+3783,111851,"Replacement filter for Blueair 3-in-1 T10i, US+CA",T10i,InvtPart
+3784,111852,"Replacement filter for Blueair 3-in-1 T20i, US+CA",T20i,InvtPart
+3785,111851 - Filter Subscription,Blueair 3-in-1 T10i Filter Subscription,T10i,Service
+3786,111852 - Filter Subscription,Blueair 3-in-1 T20i Filter Subscription,T20i,Service
+3787,111903,Blue 511i Max Twin Pack,511i Max,Assembly
+3789,111835,Spare part Humidifier Adapter US,H35i,InvtPart
+3791,111837,Spare part Humidifier Wick Cage US,H35i,InvtPart
+3794,112092,"(ADI)Replacement filter for Blueair 3-in-1 T10i, US+CA",T10i,NonInvtPart
+3795,112093,"(ADI)Replacement filter for Blueair 3-in-1 T20i, US+CA",T20i,NonInvtPart
+3796,112124,"Blueair 3-in-1 T10i, Small, PAC filter, US+CA, online, 100-120V",T10i,InvtPart
+3797,112125,"Blueair 3-in-1 T20i, Large, PAC filter, US+CA, online, 100-120V",T20i,InvtPart
+3798,111811,"DH3i, 2-in-1 Purify + Humidify, 3L,unit, US",DH3i,InvtPart
+3799,112084,Replacement Air Purifier filter for DH3i 2-in-1,DH3i,InvtPart
+3800,112085,Replacement Wick Filter for DH3i 2-in-1,DH3i,InvtPart
+3801,112084 - Filter Subscription,Blueair 2-in-1 DH3i Air Filter Subscription,DH3i,Service
+3803,112085 - Filter Subscription,Blueair 2-in-1 DH3i Wick Filter Subscription,DH3i,Service
+3805,112412,"Sleep Mask - Gift (US, CA)",,InvtPart
+3808,112115,Spare Part Remote control with battery 3-in-1​,T10i,InvtPart
+3813,112637,ADI Blue Pure 511i Max 100-120V with PAC filter,511i Max,NonInvtPart
+3815,112678,Blue Pure Mini Max Twin Pack,Mini Max,InvtPart
+3829,112851,"H35i Gen 2, Humidifier, Evaporative, 3.5L, 100-240V, Wick Filter",H35i,InvtPart
+3832,112883,"ComfortPure 3-in-1 Air Purifier T10i (Midnight Blue) DTC online, PAC Filter, US+CA",T10i,InvtPart
+3835,112959,Blue Pure 511 Twin Pack,511,Assembly
+3837,112930,"Blue Signature SP4i Dark, Dark Blue, 120V, DTC exclusive",SP4i,InvtPart
+3838,112929,"Blue Signature SP4i Light, Light Grey, 120V",SP4i,InvtPart
+3839,112973,Replacement Filter for Blue Signature SP4i,SP4i,InvtPart
+3840,112970,Fabric pre-filter - Midnight - Blue Signature SP4i,SP4i,InvtPart
+3841,112971,Fabric pre-filter - Aurora Green - Blue Signature SP4i,SP4i,InvtPart
+3842,112974,Fabric pre-filter - Night Waves - Blue Signature SP4i,SP4i,InvtPart
+3843,112975,Fabric pre-filter - Nordic Fog - Blue Signature SP4i,SP4i,InvtPart
+3844,112972,Fabric pre-filter - Archipelago Taupe - Blue Signature SP4i,SP4i,InvtPart
+3845,112937,Accessory Chrome Disc for Blue Signature SP4i,SP4i,InvtPart
+3846,112938,Accessory Wooden Legs for Blue Signature SP4i,SP4i,InvtPart
+3848,113111,Replacement PAC Filter for Blue Pure Mini Max Twin Pack for Costco,Mini Max,Assembly
+3850,113098,Fabric pre-filter Seabed (blue) Blue Pure 511i Max - Target exclusive,511i Max,InvtPart
+3851,112961,Fabric pre-filter Ocean Twilight (Dark Blue) Blue Pure 511i Max - Kon Mari Design for DTC North America,511i Max,InvtPart
+3852,112976,"Replacement Filter for Blue Signature SP4i, ADI",SP4i,NonInvtPart
+3853,113225,Fabric pre-filter Warm Grey Dune(Warm Grey) Blue Signature SP4i,SP4i,InvtPart
+3854,112793,"PetAir Pro P3i, PAC filter, Green Color - 120v 60Hz (DTC exclusive)",P3i,InvtPart
+3855,112796,Replacement PAC Filter for PetAir Pro P3i (DTC exclusive),P3i,InvtPart
+3863,113609,PetAir Pro P3i Summer Weave Pad (DTC exclusive),P3i,InvtPart
+3864,113610,"PetAir Pro P3i,Quilted Tweed Mat (DTC exclusive)",P3i,InvtPart
+3865,113611,"PetAir Pro P3i, Winter Nest Bed (DTC exclusive)",P3i,InvtPart
+3866,113360,"H38i, Taupe Beige, Humidifier, Evaporative, 3.8L, Wick Filter",H38i,InvtPart
+3867,113353,"H38i, Grey, Humidifier, Evaporative, 3.8L, Wick Filter (DTC exclusive)",H38i,InvtPart
+3868,113366,"H76i, Taupe Beige, Humidifier, Evaporative, 7.6L, Wick Filter",H76i,InvtPart
+3869,113363,"H76i, Grey, Humidifier, Evaporative, 7.6L, Wick Filter (DTC Exclusive)",H76i,InvtPart
+3870,113807,Humidifier Replacement Wick Filter for H38i and H76i,H38i,InvtPart
+3871,113819,Water Refresher for DH5i & DreamWell (3pk),H38i,InvtPart
+3872,113813,Aroma stone for H38i and H76i (3pcs),H38i,InvtPart
+3873,112973 - Filter Subscription,Blue Signature SP4i Filter Subscription,SP4i,Service
+3874,113835,Replacement Filter for Restful,Restful,InvtPart
+3875,113685,Mini Restful Device Beige,Restful,InvtPart
+3878,113836,Mini Restful Device Midnight,Restful,InvtPart
+4079,113625,"Blue Pure 311i+ Max Bundle 100 - 120V Extra PAC filter, Extra Limestone pre-filter (Costco) - Retail Pack",311i+ Max,InvtPart
+4785,114391,Mini Restful 2-Pack (Beige) - Costco,Restful,Assembly
+4786,112796 - Filter Subscription,PetAir Pro Filter Subscription,P3i,Service
+4787,114413,Spare Part Gift Box Costco DreamWell Humidifier H38i Bundle Pack (US) (10pcs),H38i,InvtPart
+4788,114414,Spare Part Gift Box Costco Mini Restful 2-Pack (US) (10pcs),Restful,InvtPart
+4789,114455,Mini Restful 2-Pack Rating Label (Costco Repack Only - Pack of 100),Restful,InvtPart
+4790,114456,Humidifier Bundle Rating Label (Costco Repack Only - Pack of 100),H38i,InvtPart
+4795,114390,DreamWell Humidifier H38i Costco Bonus Pack,H38i,Assembly
+4797,113825,"DH5i 2-in-1 Pro Purify + Humidify, 5L",DH5i,InvtPart
+4798,113831,Replacement Air Filter for DH5i 2-in-1 Pro Purify + Humidify,DH5i,InvtPart
+4799,113828,Replacement Wick Filter for DH5i 2-in-1 Pro Purify + Humidify,DH5i,InvtPart
+4897,113835 - Filter Subscription,Mini Restful Filter Subscription,Restful,Service
+4898,113807 - Filter Subscription,,H35i,Service
+4899,113819 - Water Refresher Subscription,,H38i,Service
+4900,113831 - 2-in-1 Pro DH5i Air Filter Subscription,113831 - 2-in-1 Pro DH5i Air Filter Subscription,DH5i,Service
+4902,113828 - Replacement Wick Filter for 2-in-1 Pro DH5i Purify + Humidify Subscription,113828 - Replacement Wick Filter for 2-in-1 Pro DH5i Purify + Humidify Subscription,DH5i,Service
+4903,114579,"Blueair Aroma Awakening Duo Pack, US, DTC",H38i,InvtPart
+4904,114580,"Blueair Aroma Serenity Duo Pack, US, D2C",H38i,InvtPart
+5105,114599,Blueair Tank and Pump Descaling Powder (4-pack),H38i,InvtPart
+5203,Gift Card,,,NonInvtPart
+5408,114853,Lanaco Wool Replacement Filter 211i Max,211i Max,InvtPart
+5507,114857,"H35i with lock, Humidifier, Evaporative, 3.5L, 100-240V, Wick Filter (Gen 3)",H35i,InvtPart
+5607,114644,"Blue Signature SP3i Midnight, 120V, DTC exclusive",SP3i,InvtPart
+5608,114645,"Blue Signature SP3i Nordic Fog, 120V",SP3i,InvtPart
+5707,114681,Replacement Filter for Blue Signature SP3i,SP3i,InvtPart
+5708,113867,Accessory Chrome Ring Base for Blue Signature SP3i,SP3i,InvtPart
+5709,113870,Accessory Wood Leg Base for Blue Signature SP3i,SP3i,InvtPart
+5710,113886,Fabric Pre-Filter - Midnight Blue - Blue Signature SP3i,SP3i,InvtPart
+5711,113888,Fabric Pre-Filter - Aurora Green - Blue Signature  SP3i,SP3i,InvtPart
+5712,113889,Fabric Pre-Filter - Night Waves - Blue Blue Signature SP3i,SP3i,InvtPart
+5713,113890,Fabric Pre-Filter - Nordic Fog - Blue Signature SP3i,SP3i,InvtPart
+5714,113891,Fabric Pre-Filter - Archipelago Taupe - Blue Signature SP3i,SP3i,InvtPart
+5715,113892,Fabric Pre-Filter - Warm Grey Dune - Blue Signature SP3i,SP3i,InvtPart
+5907,114923,Mini Max Limestone,Mini Max,InvtPart
+5908,114879,511i Max Limestone,511i Max,InvtPart
+6008,114595,Blue Pure Mini Max Auto,Mini Max,InvtPart
+6009,114602,Blue Pure Mini Max Auto - Limited Edition (Lavender),Mini Max,InvtPart
+6107,FProPA - Filter Subscription,FProPA - Filter Subscription,,Service
+6108,FProCA - Filter Subscription,FProCA - Filter Subscription,,Service
+6109,114579 - Aroma Subscription,Aroma Awakening Duo Pack Filter Subscription,H38i,Service
+6110,114580 - Aroma Subscription,Aroma Resorative Duo Pack Filter Subscription,H38i,Service
+6211,114599 - Descaling Powder Subscription,Blueair Tank and Pump Descaling Powder Subscription,H38i,Service
+6212,114681 - Filter Subscription,Blue Signature SP3i Filter Subscription,SP3i,Service
+6213,115199,"CoolDrift Desktop Air Circulator, Cloud Linen",F9i,InvtPart
+6214,115200,"CoolDrift Desktop Air Circulator, Arctic Sage",F9i,InvtPart
+6215,115201,"CoolDrift Desktop Air Circulator, Night Charcoal",F9i,InvtPart
+6413,115194,"H35i with lock, Humidifier, Evaporative, 3.5L, 100-240V, Wick Filter (Gen 3)- ADI",H35i,NonInvtPart
+6513,115107,Air Circulator (Pedestal) Night Charcoal,F13i,InvtPart
+6514,115108,Air Circulator (Pedestal) Cloud Linen,F13i,InvtPart
+6515,115270,Air Circulator (Pedestal) Coastal Beige,F13i,InvtPart
+6516,114951,"Blue Signature SP1i Midnight, 120V, DTC exclusive",SP1i,InvtPart
+6517,114952,"Blue Signature SP1i Nordic Fog, 120V",SP1i,InvtPart
+6518,115002,Replacement Filter for Blue Signature SP1i NEW UPC,SP1i,InvtPart
+6519,115001,Replacement Filter for Blue Signature SP1i- Retail/Online,SP1i,InvtPart
+6714,114986,Accessory Chrome Disc for Blue Signature SP1i,SP1i,InvtPart
+6715,114989,Fabric Pre-Filter - Midnight Blue - Blue Signature SP1i,SP1i,InvtPart
+6716,114990,Fabric Pre-Filter - Aurora Green - Blue Signature  SP1i,SP1i,InvtPart
+6717,114991,Fabric Pre-Filter - Night Waves - Blue Blue Signature SP1i,SP1i,InvtPart
+6718,114992,Fabric Pre-Filter - Nordic Fog - Blue Signature SP1i,SP1i,InvtPart
+6719,114993,Fabric Pre-Filter - Archipelago Taupe - Blue Signature SP1i,SP1i,InvtPart
+6720,114994,Fabric Pre-Filter - Warm Grey Dune - Blue Signature SP1i,SP1i,InvtPart
+6721,114325,"Spare Part Pump Components Humidifier H38i, Beige",H38i,InvtPart
+6723,114552,"Spare Part Pump Components Humidifier H76i, Beige",H76i,InvtPart
+6724,115186,Spare Part Pump Assembly Humidifier H35i Gen3,H35i,InvtPart
+6814,114324,"Spare Part Pump Components Humidifier H38i, Grey",H38i,InvtPart
+6914,115245,"AlwaysCool Handheld Fan F7, Night Charcoal",F7,InvtPart
+6915,115246,"AlwaysCool Handheld Fan F7, Cloud Linen",F7,InvtPart
+6916,115247,"Air Circulator (Handheld), Dusty Rose, North America",F7,InvtPart
+6917,115248,"AlwaysCool Handheld Fan F7, Arctic Sage",F7,InvtPart
+7014,115334,Blue 211i Max 100 Coastal Beige- 120V PAC,211i Max,InvtPart
+7015,115335,Blue 211i Max 100 Midnight- 120V PAC,211i Max,InvtPart
+7130,115311,"Blue Signature Mini Twin-Pack, Costco Exclusive",SPMINI,InvtPart
+7131,115461,Blue Signature Mini Twin-Pack Replacement Filter,SPMINI,InvtPart
+7230,115312,"Blue Signature Mini Twin-Pack, Costco Exclusive, DI",SPMINI,NonInvtPart
+7430,115535,2-Pack Blue Pure 411i Max,411i Max,InvtPart
+7630,115645,Handheld Fan F7 Fabric Pouch - Dark Blue - US/CA,F7,InvtPart
+7730,115694,"Blue 411i+Max with PAC filter, DTC US",411i Max,InvtPart
+7830,115830,Blue Signature Small SP1i (Knicks Edition),SP1i,InvtPart
+8030,115864,(AMZ DI) Blue Max 511i Replacement Filter ADI,511,NonInvtPart
+8248,114607,"H21, Coastal Beige, Humidifier, Evaporative, 2.1L",H21,InvtPart
+8249,114604,"H21, Stone Grey, Humidifier, Evaporative, 2.1L",H21,InvtPart
+8250,114864,"H21, Pink, Humidifier, Evaporative, 2.1L (30 Year)",H21,InvtPart
+8351,115872,"H38i DreamWell Small Gen 2, Coastal Beige, Humidifier, Evaporative",H38i,InvtPart
+8352,115873,"H38i DreamWell Small Gen 2, Stone Grey, Humidifier, Evaporative",H38i,InvtPart
+8353,115874,"H76i DreamWell Large Gen 2, Coastal Beige, Humidifier, Evaporative",H76i,InvtPart
+8354,115875,"H76i DreamWell Large Gen 2, Stone Grey, Humidifier, Evaporative",H76i,InvtPart
+8451,115894,"AlwaysCool Handheld Fan, Blue (30 Year)",F7,InvtPart
+8452,115937,"Handheld Fan, Jessica Pegula Edition",F7,InvtPart
+8551,115001 - Filter Subscription,Blue Signature SP1i Filter Subscription,SP1i,Service
+8576,115800,Spare Part Power Adapter Pedestal Air Circulator Fan F13i (White) (US),F13i,InvtPart
+8652,114390,DreamWell Humidifier H38i Costco Bonus Pack,H38i,InvtPart
+8655,115003 - Filter Subscription,Blue Signature SP1i Filter Subscription,SP1i,Service
+8758,114610,H21 Humidifier Replacement Wick Filter,H21,InvtPart
+9358,114610 - Filter Subscription,H21 Humidifier Replacement Wick Filter Subscription,H35i,Service
+9359,115461 - Filter Subscription,Blue Signature Mini Twin-Pack Replacement Filter Subscription,SPMINI,Service
