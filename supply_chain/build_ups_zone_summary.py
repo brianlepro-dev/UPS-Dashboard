@@ -43,8 +43,10 @@ def main():
     for r in csv.DictReader(open(os.path.join(ZD, "ups_zone_control_merged.csv"))):
         raw[(r["period"], r["currency"])] += float(r["net_amount"])
     db = {}
-    for f in glob.glob(os.path.join(DB, "*ups_period_totals_*.csv")):
-        p = f[-11:-4]
+    latest = {}  # one export per month: the latest file name wins (e.g. "11.05.2026b - ..." after a repair)
+    for f in sorted(glob.glob(os.path.join(DB, "*ups_period_totals_*.csv"))):
+        latest[f[-11:-4]] = f
+    for p, f in latest.items():
         for r in csv.DictReader(open(f)):
             db[(p, r["currency"])] = db.get((p, r["currency"]), 0.0) + float(r["amount"])
     periods = sorted(p for p in ({k[0] for k in raw} | {k[0] for k in db}) if p.startswith(YEAR))
