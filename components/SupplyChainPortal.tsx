@@ -274,6 +274,8 @@ function Portal({ payload }: { payload: UnitCostPayload }) {
         </div>
       </section>
 
+      <Heatmap rows={filtered} view={f.channelView} />
+
       {/* SKU x channel */}
       <section className="mt-6">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-sc-blue">
@@ -502,4 +504,113 @@ function downloadCsv(rows: AggRow[], f: Filters, source: string) {
   el.download = `${stamp} - Supply Chain Unit Cost ${f.periodFrom} to ${f.periodTo}.csv`;
   el.click();
   URL.revokeObjectURL(url);
+}
+
+/* ---------- Heatmap: rows (channel or SKU) x month ---------- */
+type HeatMetric = "units" | "total" | "total_pu" | "freight_out_pu" | "ppl_pu";
+const HEAT_LABEL: Record<HeatMetric, string> = {
+  units: "Units",
+  total: "Freight + PPL $",
+  total_pu: "Freight + PPL $/unit",
+  freight_out_pu: "Freight Out $/unit",
+  ppl_pu: "PPL $/unit",
+};
+
+function Heatmap({ rows, view }: { rows: SpineRow[]; view: ChannelView }) {
+  const [by, setBy] = useState<"channel" | "sku">("channel");
+  const [metric, setMetric] = useState<HeatMetric>("units");
+
+  const { keys, months, cell, max, min } = useMemo(() => {
+    const acc = new Map<string, Map<string, { units: number; fo: number; ppl: number; all: number }>>();
+    const ms = new Set<string>();
+    for (const r of rows) {
+      const k = by === "channel" ? r[view] : r.item;
+      ms.add(r.period);
+      let m = acc.get(k);
+      if (!m) acc.set(k, (m = new Map()));
+      let c = m.get(r.period);
+      if (!c) m.set(r.period, (c = { units: 0, fo: 0, ppl: 0, all: 0 }));
+      c.units += r.units;
+      c.fo += r.freight_out;
+      c.ppl += r.ppl;
+      c.all += r.freight_out + r.ppl + r.freight_in + r.return_ship;
+    }
+    // Same per-unit rule as everywhere: sum(cost) / sum(units)
+    const val = (c: { units: number; fo: number; ppl: number; all: number }): number | null =>
+      metric === "units" ? c.units
+      : metric === "total" ? c.all
+      : metric === "total_pu" ? perUnit(c.all, c.units)
+      : metric === "freight_out_pu" ? perUnit(c.fo, c.units)
+      : perUnit(c.ppl, c.units);
+    const cell = (k: string, p: string) => {
+      const c = acc.get(k)?.get(p);
+      return c ? { v: val(c), units: c.units } : null;
+    };
+    const rank = (k: string) => [...acc.get(k)!.values()].reduce((s, c) => s + c.units, 0);
+    const keys = [...acc.keys()].sort((a, b) => rank(b) - rank(a));
+    const months = [...ms].sort();
+    let max = 0, min = 0;
+    for (const k of keys) for (const p of months) {
+      const v = cell(k, p)?.v;
+      if (v != null) { max = Math.max(max, v); min = Math.min(min, v); }
+    }
+    return { keys, months, cell, max: max || 1, min: min || -1 };
+  }, [rows, view, by, metric]);
+
+  const fmtV = (v: number) => (metric === "units" || metric === "total" ? fmt(v, 0) : fmt(v, 2));
+
+  return (
+    <section className="mt-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-sc-blue">Heatmap by month</h2>
+          <p className="text-xs text-sc-grey">
+            Darker blue = higher within the grid. Grey = credit. Uses all filters above. Shipment counts and UPS
+            zone are not in the locked close data yet.
+          </p>
+        </div>
+        <div className="flex gap-3 text-sm">
+          <Select label="Rows" value={by} onChange={(v) => setBy(v as "channel" | "sku")}
+            options={[["channel", "Channel"], ["sku", "SKU"]]} />
+          <Select label="Measure" value={metric} onChange={(v) => setMetric(v as HeatMetric)}
+            options={Object.entries(HEAT_LABEL) as [string, string][]} />
+        </div>
+      </div>
+      <div className="mt-2 max-h-[34rem] overflow-auto">
+        <table className="w-full border-separate border-spacing-[2px] text-xs tabular-nums">
+          <thead>
+            <tr>
+              <th className="sticky left-0 top-0 z-20 bg-white px-2 py-1 text-left text-sc-navy">
+                {by === "channel" ? "Channel" : "SKU"}
+              </th>
+              {months.map((m) => (
+                <th key={m} className="sticky top-0 z-10 bg-white px-2 py-1 text-sc-navy">{periodLabel(m)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {keys.map((k) => (
+              <tr key={k}>
+                <td className="sticky left-0 z-10 whitespace-nowrap bg-white px-2 py-1 text-left">{k}</td>
+                {months.map((m) => {
+                  const c = cell(k, m);
+                  if (!c || c.v == null) return <td key={m} />;
+                  const v = c.v;
+                  const pct = v >= 0 ? Math.round(8 + 82 * (v / max)) : Math.round(15 + 60 * (v / min));
+                  const base = v >= 0 ? "#1f6fb2" : "#5b6770";
+                  return (
+                    <td key={m} title={`${k} · ${periodLabel(m)} · ${fmtV(v)} · ${fmt(c.units)} units`}
+                      className="whitespace-nowrap rounded px-2 py-1 text-right"
+                      style={{ background: `color-mix(in srgb, ${base} ${pct}%, white)`, color: pct > 55 ? "#fff" : undefined }}>
+                      {fmtV(v)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
 }
