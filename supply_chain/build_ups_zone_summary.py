@@ -19,6 +19,7 @@ import argparse, csv, glob, os
 from collections import defaultdict
 
 ZD = "supply_chain/inputs/ups_zone"
+YEAR = "2026"  # outputs are the 2026 portal; earlier ship months stay in the raw archive
 DB = "supply_chain/inputs/ups_by_order"
 
 
@@ -35,7 +36,9 @@ def main():
             if r["so_ref"]: x[2].add(r["so_ref"])
     with open(os.path.join(a.out, "ups_zone_summary_2026.csv"), "w", newline="") as fh:
         w = csv.writer(fh); w.writerow(["period", "currency", "ship_type", "zone", "packages", "orders", "net_amount"])
-        for k in sorted(agg): x = agg[k]; w.writerow([*k, x[0], len(x[2]), round(x[1], 2)])
+        for k in sorted(agg):
+            if k[0].startswith(YEAR):
+                x = agg[k]; w.writerow([*k, x[0], len(x[2]), round(x[1], 2)])
     raw = defaultdict(float)
     for r in csv.DictReader(open(os.path.join(ZD, "ups_zone_control_merged.csv"))):
         raw[(r["period"], r["currency"])] += float(r["net_amount"])
@@ -44,7 +47,7 @@ def main():
         p = f[-11:-4]
         for r in csv.DictReader(open(f)):
             db[(p, r["currency"])] = db.get((p, r["currency"]), 0.0) + float(r["amount"])
-    periods = sorted({k[0] for k in raw} | {k[0] for k in db})
+    periods = sorted(p for p in ({k[0] for k in raw} | {k[0] for k in db}) if p.startswith(YEAR))
     with open(os.path.join(a.out, "ups_zone_coverage_2026.csv"), "w", newline="") as fh:
         w = csv.writer(fh); w.writerow(["period", "currency", "zone_file_net", "ups_db_net", "coverage", "status"])
         for p in periods:

@@ -85,7 +85,8 @@ def main():
 
     ups = []
     for p, f in sorted(latest_per_month(f"{IN}/ups_zone/*ups_zone_by_order_*.csv").items()):
-        ups += list(csv.DictReader(open(f)))
+        if p.startswith("2026"):  # 2026 portal; earlier ship months stay in the raw archive
+            ups += list(csv.DictReader(open(f)))
 
     # Rule 5: the (period, zone) that carries most of each SO's outbound $.
     home = {}
