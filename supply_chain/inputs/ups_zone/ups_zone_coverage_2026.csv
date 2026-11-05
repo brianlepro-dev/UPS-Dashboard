@@ -17,5 +17,5 @@ period,currency,zone_file_net,ups_db_net,coverage,status
 2026-08,CAD,122664.06,122664.06,1.0,Complete
 2026-09,USD,592449.71,592449.71,1.0,Complete
 2026-09,CAD,94298.31,94298.31,1.0,Complete
-2026-10,USD,522073.62,,,No database export
-2026-10,CAD,88765.54,,,No database export
+2026-10,USD,522073.62,522073.62,1.0,Complete
+2026-10,CAD,88765.54,88765.54,1.0,Complete

@@ -43,6 +43,7 @@ import csv
 import glob
 import io
 import os
+import re
 import zipfile
 import sys
 from collections import defaultdict
@@ -51,6 +52,28 @@ C = {"account": 1, "invoice": 5, "ship_date": 11, "tracking": 13, "so_ref": 16,
      "zone": 33, "ship_type": 34, "charge_category": 43, "net": 52}
 MIN_COLS = max(C.values()) + 1
 CANADA = {"229R8R", "X993Y0"}
+
+
+_ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
+_US = re.compile(r"^(\d{1,2})[/-](\d{1,2})[/-](\d{4})")
+_YMD = re.compile(r"^(\d{4})(\d{2})(\d{2})$")
+
+
+def norm_date(raw: str):
+    """Same rule as pnl/ups_loader.norm_date: UPS has exported ISO, US
+    (M/D/YYYY) and YYYYMMDD over the years. Unknown format -> None (counted
+    and reported, never guessed)."""
+    t = (raw or "").strip()
+    m = _ISO.match(t)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    m = _US.match(t)
+    if m:
+        return f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+    m = _YMD.match(t)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    return None
 
 
 def acct_short(raw: str) -> str:
@@ -134,12 +157,19 @@ def main(argv=None) -> int:
         if t and z and z != "000" and t not in zone_of:
             zone_of[t] = z
 
+    bad_dates = defaultdict(int)
+    outside = defaultdict(int)
+    print(f"  {len(rows):,} invoice lines read")
     agg = defaultdict(lambda: [set(), 0.0])  # key -> [tracking set, net]
     ctl = defaultdict(lambda: [0, set(), 0.0])
     for r in rows:
-        sd = r[C["ship_date"]].strip()
-        period = sd[:7] if len(sd) >= 7 and sd[4] == "-" else ""
-        if not period or (a.periods and period not in a.periods):
+        iso = norm_date(r[C["ship_date"]])
+        if not iso:
+            bad_dates[r[C["ship_date"]].strip()[:20]] += 1
+            continue
+        period = iso[:7]
+        if a.periods and period not in a.periods:
+            outside[period] += 1
             continue
         acct = acct_short(r[C["account"]])
         cur = "CAD" if acct in CANADA else "USD"
@@ -158,6 +188,10 @@ def main(argv=None) -> int:
         c[1].add(r[C["invoice"]].strip())
         c[2] += net
 
+    if bad_dates:
+        print(f"  SKIPPED {sum(bad_dates.values()):,} lines with an unreadable ship date, e.g. {list(bad_dates)[:3]}")
+    if outside:
+        print("  lines in months you did not ask for:", dict(sorted(outside.items())))
     os.makedirs(a.out, exist_ok=True)
     by_period = defaultdict(list)
     for (period, so, acct, cur, st, z), (trk, net) in agg.items():
