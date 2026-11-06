@@ -19,6 +19,7 @@ import {
   type UnitCostPayload,
 } from "@/lib/supply-chain";
 import { ErrorBanner, Spinner } from "./ui";
+import { SclPanel, UpsZonePanel } from "./LogisticsPanels";
 
 /* ---------- formatting (Big4: negatives in parentheses, no colour) ---------- */
 const fmt = (n: number, dp = 0) => {
@@ -49,7 +50,47 @@ type SortKey = "item" | "channel" | "units" | Measure | "total";
 
 const PAGE = 150;
 
+type Tab = "unit" | "ups" | "scl";
+const TABS: [Tab, string][] = [
+  ["unit", "Unit cost (locked close)"],
+  ["ups", "UPS by item series & zone"],
+  ["scl", "Saddle Creek PPL"],
+];
+
 export function SupplyChainPortal() {
+  const [tab, setTab] = useState<Tab>("unit");
+  const nav = (
+    <nav className="mx-auto flex max-w-7xl flex-wrap gap-1 px-4 pt-4 text-sm sm:px-6" aria-label="Portal sections">
+      {TABS.map(([k, label]) => (
+        <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? "page" : undefined}
+          className={`rounded-t border border-b-0 px-3 py-1.5 ${tab === k ? "border-sc-navy bg-sc-navy text-white" : "border-sc-rule bg-sc-mist text-sc-blue hover:bg-white"}`}>
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+  if (tab !== "unit")
+    return (
+      <>
+        {nav}
+        <Shell>
+          <header className="border-b-2 border-sc-navy pb-3">
+            <p className="text-xs uppercase tracking-widest text-sc-grey">Blueair · Supply Chain</p>
+            <h1 className="font-display text-2xl font-semibold">{tab === "ups" ? "UPS freight by item series and zone" : "Saddle Creek PPL by item series"}</h1>
+          </header>
+          <div className="mt-4">{tab === "ups" ? <UpsZonePanel /> : <SclPanel />}</div>
+        </Shell>
+      </>
+    );
+  return (
+    <>
+      {nav}
+      <UnitCostTab />
+    </>
+  );
+}
+
+function UnitCostTab() {
   const [payload, setPayload] = useState<UnitCostPayload | null>(null);
   const [error, setError] = useState<{ message: string; detail?: string } | null>(
     null,

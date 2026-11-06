@@ -134,7 +134,7 @@ def main():
             p, cur, st, z, ch, item, ser = k
             pk, net, u = out[k]
             name = items.get(item, {}).get("itemid", item)
-            w.writerow([p, cur, st, z, ch, item, name, ser, round(pk, 3), round(net, 2), round(u, 2)])
+            w.writerow([p, cur, st, z, ch, item, name, ser, round(pk, 4), round(net, 6), round(u, 4)])
     with open(f"{a.out}/ups_sku_tieout_2026.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["period", "currency", "ups_total", "allocated", "unmatched", "no_gsv", "diff"])
