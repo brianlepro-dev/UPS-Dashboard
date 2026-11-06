@@ -43,6 +43,10 @@ CANON = {
     "FILTER CLUB - US": "DTC : FILTER CLUB - US", "TikTok - US": "DTC : TikTok - US", "Blueair": "DTC : DTC - US",
     "Filter Club - CA": "DTC : Filter Club - CA",
 }
+#: Saddle Creek's billed total per month = both sites' 'Charge Validation' Total Revenue
+#: + fixed storage billed separately (run_scl / run_scl_month report). The tie-out
+#: shows any gap between the detail populations and this as its own line.
+BILL_TOTAL = {"2026-08": 102455.27, "2026-09": 233208.77, "2026-10": 338583.67}
 SERIES_ALIAS = {"109413": "211", "113825": "DH5i", "113828": "DH5i", "113831": "DH5i"}
 
 
@@ -92,6 +96,20 @@ def main():
             gl = cmap.get(r["charge_code"], "UNMAPPED")
             lines = so.get(ref)
             cand = upc_items.get(upc, set())
+            if lines and not upc:
+                # Per-box charge with no SKU (rebuilt Myerstown OB208/OB24): one item -> it;
+                # several -> split by GSV within the order (Brian's UPS rule, 11.05.2026).
+                g = sum(v[0] for v in lines.values())
+                parts = [(i, v[0] / g) for i, v in lines.items()] if g > 0 else []
+                if parts:
+                    for iid, sh in parts:
+                        c1 = lines[iid][2]
+                        ch = CANON.get(seg.get(c1, ""), seg.get(c1, f"cseg1 {c1}")) if c1 else "No channel on the NetSuite line"
+                        out[(p, r["site"], ch, iid, gl, r["charge_code"])] += amt * sh
+                        if (ref, iid) not in counted:
+                            counted.add((ref, iid)); units[(p, r["site"], ch, iid)] += lines[iid][1]
+                    tie[(p, "order level: per-box charge, on the order's items (GSV split if several)")] += amt
+                    continue
             if lines:
                 hit = [i for i in lines if i in cand]
                 if len(hit) == 1:
@@ -122,7 +140,11 @@ def main():
             u = units.get((p, site, ch, iid), 0.0)
             units[(p, site, ch, iid)] = 0.0  # write units once per item row group
             w.writerow([p, site, ch, iid, name(iid) if iid != "UNRESOLVED" else iid,
-                        series(iid) if iid != "UNRESOLVED" else iid, gl, code, round(out[k], 2), round(u, 2)])
+                        series(iid) if iid != "UNRESOLVED" else iid, gl, code, round(out[k], 4), round(u, 2)])
+    for p, bill in BILL_TOTAL.items():
+        got = sum(v for (pp, _), v in tie.items() if pp == p)
+        tie[(p, "detail vs invoice difference (SCL query, not allocated)")] += round(bill - got, 2)
+        tie[(p, "TOTAL SADDLE CREEK BILL")] = bill
     with open(f"{OUT}/scl_tieout_2026.csv", "w", newline="") as fh:
         w = csv.writer(fh); w.writerow(["period", "bucket", "amount"])
         for (p, b), v in sorted(tie.items()):

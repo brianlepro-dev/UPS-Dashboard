@@ -1,15 +1,22 @@
 period,bucket,amount
+2026-08,TOTAL SADDLE CREEK BILL,102455.27
+2026-08,"detail vs invoice difference (SCL query, not allocated)",-0.01
 2026-08,not on orders: inbound,8318.37
 2026-08,not on orders: invoice_only,27500.84
 2026-08,not on orders: no_order,24289.6
 2026-08,"order level: SO not in NetSuite pull, item by UPC",2.82
 2026-08,order level: resolved to the SO's item,42343.65
+2026-09,TOTAL SADDLE CREEK BILL,233208.77
+2026-09,"detail vs invoice difference (SCL query, not allocated)",4112.55
 2026-09,not on orders: fixed_storage,105958.0
 2026-09,not on orders: inbound,13497.6
-2026-09,not on orders: invoice_only,94779.32
-2026-09,"order level: SO not in NetSuite pull, item by UPC",2.76
-2026-09,order level: item not resolved,141.61
-2026-09,order level: resolved to the SO's item,14716.93
+2026-09,not on orders: invoice_only,56070.88
+2026-09,"order level: SO not in NetSuite pull, item by UPC",3.37
+2026-09,order level: item not resolved,151.64
+2026-09,"order level: per-box charge, on the order's items (GSV split if several)",20870.98
+2026-09,order level: resolved to the SO's item,32543.75
+2026-10,TOTAL SADDLE CREEK BILL,338583.67
+2026-10,"detail vs invoice difference (SCL query, not allocated)",-1670.49
 2026-10,not on orders: fixed_storage,176813.2
 2026-10,not on orders: inbound,40776.14
 2026-10,not on orders: invoice_only,23188.34

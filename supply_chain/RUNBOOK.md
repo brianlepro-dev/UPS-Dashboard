@@ -24,7 +24,7 @@ Every step has a tie-out; a step that does not tie stops the refresh.
 | 3 | Archive Brian's files under `supply_chain/inputs/` (`MM.DD.YYYY - name`), log them in `inputs/INPUT_LOG.md`. | Raw UPS invoices are never committed (consignee PII). |
 | 4 | `python supply_chain/build_ups_zone_summary.py` | Coverage table: each month/currency "Complete" (zone files = full.db within 0.5%). |
 | 5 | `python supply_chain/build_ups_sku.py` | Tie-out: allocated + unmatched + no GSV = UPS total, diff 0.00 (script stops otherwise). |
-| 6 | `python supply_chain/scl/run_scl_month.py --close <blueair_pnl> --period <M> --ontario <xlsx> --myerstown <xlsx> --out supply_chain/inputs/scl/<M>` then `python supply_chain/build_scl_sku.py` | SCL invoice total = close's SCL figure; order-level resolved ≥ 99%; detail-vs-invoice breaks listed, not plugged. |
+| 6 | `python supply_chain/scl/run_scl_month.py --close <blueair_pnl> --period <M> --ontario <xlsx> --myerstown <xlsx> --out supply_chain/inputs/scl/<M>` then `python supply_chain/build_scl_sku.py` (if a site's Charge Details has no outbound rows, rebuild them with `supply_chain/scl/rebuild_myerstown_outbound.py <xlsx> <M> <out> <SITE>` — it stops unless it ties to the invoice; add the month's bill to `BILL_TOTAL`) | SCL invoice total = close's SCL figure; order-level resolved ≥ 99%; detail-vs-invoice breaks listed, not plugged. |
 | 7 | Upload the refreshed CSVs to the dashboard datasets; regenerate `data/supply-chain/*.json` for the web page; commit + push. | Dashboard check reads clean. |
 
 ## Rules carried (Brian's rulings — do not change without a new ruling)
@@ -37,4 +37,4 @@ Every step has a tie-out; a step that does not tie stops the refresh.
 ## Known open items
 - UPS 2341X8 weekly invoice 07/04/2026 not in `Raw UPS Files` (US Jun −353.42, Jul −356.61).
 - Saddle Creek Aug 2026 bill (102,455.27) not in the locked Aug P&L PPL — Brian to rule.
-- Saddle Creek Sep: Myerstown outbound 38,708.44 billed without order detail; Ontario detail 4,390.87 below invoice.
+- Saddle Creek Sep: Myerstown outbound rebuilt from Shippers + PCN tabs (`supply_chain/scl/rebuild_myerstown_outbound.py`, ties to invoice); Ontario detail vs invoice 4,112.55 reported, not allocated.
