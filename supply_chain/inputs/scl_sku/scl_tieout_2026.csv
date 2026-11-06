@@ -1,0 +1,19 @@
+period,bucket,amount
+2026-08,not on orders: inbound,8318.37
+2026-08,not on orders: invoice_only,27500.84
+2026-08,not on orders: no_order,24289.6
+2026-08,"order level: SO not in NetSuite pull, item by UPC",2.82
+2026-08,order level: resolved to the SO's item,42343.65
+2026-09,not on orders: fixed_storage,105958.0
+2026-09,not on orders: inbound,13497.6
+2026-09,not on orders: invoice_only,94779.32
+2026-09,"order level: SO not in NetSuite pull, item by UPC",2.76
+2026-09,order level: item not resolved,141.61
+2026-09,order level: resolved to the SO's item,14716.93
+2026-10,not on orders: fixed_storage,176813.2
+2026-10,not on orders: inbound,40776.14
+2026-10,not on orders: invoice_only,23188.34
+2026-10,not on orders: no_order,1380.0
+2026-10,"order level: SO not in NetSuite pull, item by UPC",47.77
+2026-10,order level: item not resolved,211.07
+2026-10,order level: resolved to the SO's item,97837.64
