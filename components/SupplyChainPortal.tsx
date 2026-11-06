@@ -408,6 +408,15 @@ function Portal({ payload }: { payload: UnitCostPayload }) {
             dropped (zero units and zero on all four lines, e.g. GL 5008 IEEPA JE-only rows).
           </p>
           <p className="mt-1"><b className="text-sc-navy">Rules:</b> {meta.spec_reference}</p>
+          {meta.overlay ? (
+            <p className="mt-1">
+              <b className="text-sc-navy">Added to PPL from the Saddle Creek bill</b> (the locked close used an accrual):{" "}
+              {Object.entries(meta.overlay.ppl_added_by_period)
+                .map(([p, v]) => `${periodLabel(p)} $${money(v)}`)
+                .join(", ")}
+              . Order-level charges on each order&apos;s item; these rows show spine row 0. The locked close is unchanged.
+            </p>
+          ) : null}
           <p className="mt-1">
             <b className="text-sc-navy">Tie-out:</b> {meta.tie_out.length} checks against the
             locked monthly spine CSVs; max |diff| ={" "}

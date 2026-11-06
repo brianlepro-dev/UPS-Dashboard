@@ -157,11 +157,21 @@ def main():
     ap.add_argument("workbook")
     ap.add_argument("--check-csv", nargs="*", default=[])
     ap.add_argument("--out", default="data/supply-chain/unit_cost.json")
+    ap.add_argument("--overlay", help="PPL overlay rows (build_scl_overlay.py): added AFTER the tie-out, tagged, src_row 0")
     a = ap.parse_args()
     all_rows = read_spine(a.workbook)
     rows, dropped = drop_empty(all_rows)
     ties = tie_to_csv(rows, a.check_csv)
+    overlay_tot = {}
+    if a.overlay:
+        for r in csv.DictReader(open(a.overlay)):
+            rows.append({"cat": r["cat"], "fcst": r["fcst"], "type": r["type"], "series": r["series"],
+                         "item": r["item"], "period": r["period"], "units": 0.0, "freight_out": 0.0,
+                         "ppl": float(r["ppl"]), "freight_in": 0.0, "return_ship": 0.0, "src_row": 0})
+            overlay_tot[r["period"]] = round(overlay_tot.get(r["period"], 0.0) + float(r["ppl"]), 2)
     out = encode(rows, a.workbook, ties)
+    out["meta"]["overlay"] = {"source": "Saddle Creek bill (GL 5040 order-level), Brian 11.06.2026: 'I want you to use the bill.' Rows with spine row 0.",
+                              "ppl_added_by_period": overlay_tot} if overlay_tot else None
     out["meta"]["spine_rows_read"] = len(all_rows)
     out["meta"]["rows_dropped_all_zero"] = dropped
     os.makedirs(os.path.dirname(a.out), exist_ok=True)

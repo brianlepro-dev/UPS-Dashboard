@@ -41,6 +41,7 @@ export interface UnitCostMeta {
   spec_reference: string;
   spine_rows_read: number;
   rows_dropped_all_zero: number;
+  overlay?: { source: string; ppl_added_by_period: Record<string, number> } | null;
   period_totals: Record<string, Record<"units" | Measure, number>>;
   tie_out: {
     csv: string;
