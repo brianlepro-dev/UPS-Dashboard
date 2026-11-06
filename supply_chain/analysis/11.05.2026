@@ -1,0 +1,28 @@
+# January 2026 Freight Out (GL 5075): locked P&L vs repaired full.db
+
+Sources: locked spine = `09.30.2026 - PL by Channel & SKU - FINAL (LOCKED).xlsx`, Data Spine, period 2026-01
+(via `data/supply-chain/unit_cost.json`); full.db = Brian's `CHECK UPS MONTH` 2026-01 after the 11.05.2026 repair.
+
+| | USD |
+|---|---:|
+| **Locked P&L Freight Out, Jan 2026** | **576,340.50** |
+| DTC : DTC - US | 400,786.46 |
+| DTC : FILTER CLUB - US | 170,580.48 |
+| Wholesale (BTB 27.06, Club 50.02, Omni-CA 1,169.66, Omni-US 269.71, Other 3,816.55) | 5,333.00 |
+| DTC : DTC - CA | (359.44) |
+| **full.db Freight Out, Jan 2026 (ups_check)** | **648,877.90** |
+| US outbound accounts: 9A83E7 247,795.47 + Y2286A 326,859.10 + Y473Y3 5,452.72 | 580,107.29 |
+| Canada X993Y0 CAD 96,285.02 x 0.71424 | 68,770.61 |
+
+| Bridge | USD |
+|---|---:|
+| (a) Canada UPS outbound in full.db, ~nil in locked DTC-CA: 68,770.61 - (359.44) | 69,130.05 |
+| (b) US UPS: full.db 580,107.29 - locked DTC-US + Filter Club 571,366.94 | 8,740.35 |
+| (c) Locked wholesale lines (non-UPS carriers), not in full.db | (5,333.00) |
+| **Total = 648,877.90 - 576,340.50** | **72,537.40** |
+
+Notes
+- (a) Same pattern every H1 month checked: locked DTC-CA Freight Out Jan (359.44), Feb (318.37), Jun (630.17).
+  H1 locked P&L carries essentially no Canada UPS outbound freight on 5075. From July the BUILD_SPEC sends X993Y0 to DTC-CA.
+- 0.71424 is the rate `ups_check` applies; config/mapping.FX_CAD_USD lists it from 2026-05 only. Jan rate is an OPEN question.
+- (b) `ups_check` counts every line on the outbound accounts (incl. ADJ/MIS) as Freight Out; locked H1 came from the earlier logistics.db.
