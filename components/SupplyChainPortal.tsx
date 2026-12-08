@@ -20,6 +20,7 @@ import {
 } from "@/lib/supply-chain";
 import { ErrorBanner, Spinner } from "./ui";
 import { SclPanel, UpsZonePanel } from "./LogisticsPanels";
+import { RefreshPanel } from "./RefreshPanel";
 
 /* ---------- formatting (Big4: negatives in parentheses, no colour) ---------- */
 const fmt = (n: number, dp = 0) => {
@@ -50,11 +51,12 @@ type SortKey = "item" | "channel" | "units" | Measure | "total";
 
 const PAGE = 150;
 
-type Tab = "unit" | "ups" | "scl";
+type Tab = "unit" | "ups" | "scl" | "ns";
 const TABS: [Tab, string][] = [
   ["unit", "Unit cost (locked close)"],
   ["ups", "UPS by item series & zone"],
   ["scl", "Saddle Creek PPL"],
+  ["ns", "NetSuite check (Refresh)"],
 ];
 
 export function SupplyChainPortal() {
@@ -76,9 +78,9 @@ export function SupplyChainPortal() {
         <Shell>
           <header className="border-b-2 border-sc-navy pb-3">
             <p className="text-xs uppercase tracking-widest text-sc-grey">Blueair · Supply Chain</p>
-            <h1 className="font-display text-2xl font-semibold">{tab === "ups" ? "UPS freight by item series and zone" : "Saddle Creek PPL by item series"}</h1>
+            <h1 className="font-display text-2xl font-semibold">{tab === "ups" ? "UPS freight by item series and zone" : tab === "scl" ? "Saddle Creek PPL by item series" : "NetSuite check: sales orders vs UPS and Saddle Creek"}</h1>
           </header>
-          <div className="mt-4">{tab === "ups" ? <UpsZonePanel /> : <SclPanel />}</div>
+          <div className="mt-4">{tab === "ups" ? <UpsZonePanel /> : tab === "scl" ? <SclPanel /> : <RefreshPanel />}</div>
         </Shell>
       </>
     );

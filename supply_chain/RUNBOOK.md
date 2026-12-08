@@ -25,7 +25,18 @@ Every step has a tie-out; a step that does not tie stops the refresh.
 | 4 | `python supply_chain/build_ups_zone_summary.py` | Coverage table: each month/currency "Complete" (zone files = full.db within 0.5%). |
 | 5 | `python supply_chain/build_ups_sku.py` | Tie-out: allocated + unmatched + no GSV = UPS total, diff 0.00 (script stops otherwise). |
 | 6 | `python supply_chain/scl/run_scl_month.py --close <blueair_pnl> --period <M> --ontario <xlsx> --myerstown <xlsx> --out supply_chain/inputs/scl/<M>` then `python supply_chain/build_scl_sku.py` (if a site's Charge Details has no outbound rows, rebuild them with `supply_chain/scl/rebuild_myerstown_outbound.py <xlsx> <M> <out> <SITE>` — it stops unless it ties to the invoice; add the month's bill to `BILL_TOTAL`) | SCL invoice total = close's SCL figure; order-level resolved ≥ 99%; detail-vs-invoice breaks listed, not plugged. |
-| 7 | Upload the refreshed CSVs to the dashboard datasets; regenerate `data/supply-chain/*.json` for the web page; commit + push. | Dashboard check reads clean. |
+| 7 | `python supply_chain/build_so_match.py` (keys for the portal's NetSuite check) | Each month: UPS keyed + no-ref $ = the month's zone file total (script stops otherwise). |
+| 8 | Upload the refreshed CSVs to the dashboard datasets; regenerate `data/supply-chain/*.json` for the web page; commit + push. | Dashboard check reads clean. |
+
+## Refresh from NetSuite (portal tab "NetSuite check")
+Any time, from `/supply-chain`: pick the UPS ship month, press **Refresh from NetSuite**. The server pulls live SO x item
+lines for invoice months M-1..M+2 (same query as step 2) and flags where they do not match the UPS and Saddle Creek orders:
+UPS order not in NetSuite · NetSuite order has no GSV · NetSuite lines changed since the portal split ($ that would move) ·
+Saddle Creek order not in NetSuite · Saddle Creek UPC not on the order · units picked (OB25) ≠ NetSuite invoiced units.
+Locked figures never change on Refresh; a flag that matters goes into the next rebuild (steps 2-8).
+Setup (once): Azure app settings `NETSUITE_ACCOUNT_ID`, `NETSUITE_CONSUMER_KEY`, `NETSUITE_CONSUMER_SECRET`,
+`NETSUITE_TOKEN_ID`, `NETSUITE_TOKEN_SECRET` (token on Brian's NetSuite user, Brian 12.08.2026) and
+`SUPPLY_CHAIN_REFRESH_USERS` (emails allowed to press Refresh).
 
 ## Rules carried (Brian's rulings — do not change without a new ruling)
 - UPS $ to SKU: multi-SKU orders split by **GSV** within the order (11.05.2026). Packages split the same way.
