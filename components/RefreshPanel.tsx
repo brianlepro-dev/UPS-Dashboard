@@ -60,7 +60,7 @@ export function RefreshPanel() {
 
   if (!status && !err) return <Spinner label="Loading…" />;
   const blocked = !status?.configured
-    ? "NetSuite is not connected on this server yet (Azure app settings: the five NETSUITE_* values)."
+    ? "The button needs a NetSuite token on the server, which Blueair cannot issue. Until then the check runs through Claude's NetSuite connector: ask Claude \u201crun the NetSuite check for <month>\u201d and it appears here."
     : !status.canRefresh
       ? "Your email is not on the refresh list (Azure app setting SUPPLY_CHAIN_REFRESH_USERS)."
       : "";

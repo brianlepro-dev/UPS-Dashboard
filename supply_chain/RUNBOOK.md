@@ -34,7 +34,12 @@ lines for invoice months M-1..M+2 (same query as step 2) and flags where they do
 UPS order not in NetSuite · NetSuite order has no GSV · NetSuite lines changed since the portal split ($ that would move) ·
 Saddle Creek order not in NetSuite · Saddle Creek UPC not on the order · units picked (OB25) ≠ NetSuite invoiced units.
 Locked figures never change on Refresh; a flag that matters goes into the next rebuild (steps 2-8).
-Setup (once): Azure app settings `NETSUITE_ACCOUNT_ID`, `NETSUITE_CONSUMER_KEY`, `NETSUITE_CONSUMER_SECRET`,
+**No NetSuite token (Brian 12.08.2026: tokens cannot be issued) → Claude runs the check through the Claude <> NetSuite
+connector:** Brian asks "run the NetSuite check for <month>". Claude pulls invoice months M-1..M+2 with the packed query
+(connector), unpacks each with `supply_chain/ns_so_lines_unpack.py` into `supply_chain/inputs/ns_so_lines_live/`, runs
+`bash supply_chain/ns_check/run.sh <M> supply_chain/inputs/ns_so_lines_live`, commits `data/supply-chain/so_check/<M>.json`;
+the portal tab shows it once deployed. Same logic as the button (`lib/so-match.ts`).
+If a token is ever issued — Azure app settings `NETSUITE_ACCOUNT_ID`, `NETSUITE_CONSUMER_KEY`, `NETSUITE_CONSUMER_SECRET`,
 `NETSUITE_TOKEN_ID`, `NETSUITE_TOKEN_SECRET` (token on Brian's NetSuite user, Brian 12.08.2026) and
 `SUPPLY_CHAIN_REFRESH_USERS` (emails allowed to press Refresh).
 

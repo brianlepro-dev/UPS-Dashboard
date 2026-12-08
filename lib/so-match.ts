@@ -97,6 +97,13 @@ async function loadDoc(month: string): Promise<MatchDoc> {
   return JSON.parse(await fs.readFile(path.join(DIR, `${month}.json`), "utf8"));
 }
 
+/** Last check saved by a Claude session (supply_chain/ns_check/run.sh), if any. */
+export async function savedCheck(month: string): Promise<RefreshResult | null> {
+  if (!MONTH.test(month)) return null;
+  const f = path.join(process.cwd(), "data", "supply-chain", "so_check", `${month}.json`);
+  return fs.readFile(f, "utf8").then((t) => JSON.parse(t) as RefreshResult).catch(() => null);
+}
+
 async function loadUpc(): Promise<Record<string, string[]>> {
   return JSON.parse(await fs.readFile(path.join(DIR, "upc_items.json"), "utf8"));
 }
@@ -151,10 +158,10 @@ async function pullMonth(month: string, into: Lines) {
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-export async function runRefresh(month: string, ranBy: string): Promise<RefreshResult> {
+export async function runRefresh(month: string, ranBy: string, asOf?: string): Promise<RefreshResult> {
   const doc = await loadDoc(month);
   const upcItems = await loadUpc();
-  const thisMonth = new Date().toISOString().slice(0, 7);
+  const thisMonth = asOf && MONTH.test(asOf) ? asOf : new Date().toISOString().slice(0, 7);
   const window = [-1, 0, 1, 2].map((n) => shift(month, n)).filter((m) => m <= thisMonth);
 
   const live: Lines = new Map();
