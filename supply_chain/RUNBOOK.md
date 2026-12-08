@@ -1,6 +1,6 @@
 # Supply Chain portal — monthly refresh runbook
 
-Run after the month's P&L close is **LOCKED** (`blueair_pnl/baseline/MM.DD.YYYY - PL by Channel & SKU - FINAL (LOCKED).xlsx`
+Run after the month's P&L close is **LOCKED** — always the newest locked file for the month, including any `RESTATED` one (`blueair_pnl/baseline/MM.DD.YYYY - PL by Channel & SKU - FINAL (LOCKED).xlsx`
 on branch `claude/financial-close-setup-t7al79`). About 15 minutes of Brian's time; Claude does the rest.
 Every step has a tie-out; a step that does not tie stops the refresh.
 
