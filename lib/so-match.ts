@@ -73,11 +73,11 @@ export interface RefreshResult {
   coverage: { source: string; currency: string; total: number; checked: number; matchedLive: number; noRef: number }[];
   summary: FlagSummary[];
   flags: Flag[];
-  basis: { ups_file: string | null; scl_file: string | null; snapshot: string[] };
+  basis: { ups_file: string | null; scl_file: string | null; snapshot: string[]; ups_note?: string | null };
 }
 
 interface MatchDoc {
-  meta: { month: string; ups_file: string | null; scl_file: string | null; ns_line_files: string[]; ups_total: number; scl_order_level_total: number };
+  meta: { month: string; ups_file: string | null; ups_note?: string | null; scl_file: string | null; ns_line_files: string[]; ups_total: number; scl_order_level_total: number };
   ups: Record<string, [string, number, number]>;
   ups_noref: Record<string, number>;
   scl: Record<string, Record<string, [number, number]>>;
@@ -265,6 +265,6 @@ export async function runRefresh(month: string, ranBy: string, asOf?: string): P
     summary: [...sum.values()].sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code))
       .map((x) => ({ ...x, amount: Object.fromEntries(Object.entries(x.amount).map(([k, v]) => [k, r2(v)])) })),
     flags: flags.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).map((f) => ({ ...f, amount: Math.round(f.amount * 10000) / 10000 })),
-    basis: { ups_file: doc.meta.ups_file, scl_file: doc.meta.scl_file, snapshot: doc.meta.ns_line_files },
+    basis: { ups_file: doc.meta.ups_file, scl_file: doc.meta.scl_file, snapshot: doc.meta.ns_line_files, ups_note: doc.meta.ups_note ?? null },
   };
 }

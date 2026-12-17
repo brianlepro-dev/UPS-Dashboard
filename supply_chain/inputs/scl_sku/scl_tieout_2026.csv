@@ -24,3 +24,12 @@ period,bucket,amount
 2026-10,"order level: SO not in NetSuite pull, item by UPC",47.77
 2026-10,order level: item not resolved,211.07
 2026-10,order level: resolved to the SO's item,97837.64
+2026-11,TOTAL SADDLE CREEK BILL,524723.84
+2026-11,"detail vs invoice difference (SCL query, not allocated)",-12960.09
+2026-11,not on orders: fixed_storage,176813.2
+2026-11,not on orders: inbound,71897.46
+2026-11,not on orders: invoice_only,100856.62
+2026-11,not on orders: no_order,1087.2
+2026-11,"order level: SO not in NetSuite pull, item by UPC",11.68
+2026-11,order level: item not resolved,15.62
+2026-11,order level: resolved to the SO's item,187002.15

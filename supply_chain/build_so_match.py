@@ -13,6 +13,9 @@ to the browser. No consignee / address data: sales-order numbers, UPCs, $ and qt
   ups   {so: [currency, ups_net, packages]}       same rows build_ups_sku.py allocates
                                                   (latest ups_zone_by_order file per month)
   ups_noref  {currency: net}                      UPS $ with no SO reference (cannot be checked)
+  A month with no zone file (November 2026: zone export not yet run) falls back to
+  ups_by_order/*ups_by_order_<M>.csv (SHP + RTN per order); ADJ on orders and
+  no-order lines go to ups_noref from *ups_period_totals_<M>.csv (meta.ups_note).
   scl   {so: {upc: [amount, ob25_qty]}}           Saddle Creek order-level charges
                                                   (latest scl_order_grain per month; "" = per-box, no UPC)
   snap  {so: {item_id: [gsv, units]}}             the NetSuite lines the portal split used
@@ -62,8 +65,38 @@ def main():
                  if p.startswith("2026")}
     scl_files = {os.path.basename(d): sorted(glob.glob(f"{d}/*scl_order_grain*.csv"))[-1]
                  for d in sorted(glob.glob(f"{IN}/scl/2026-*"))}
-    for m in sorted(set(ups_files) | set(scl_files)):
-        ups = {}; noref = defaultdict(float); file_total = 0.0
+    by_order = {p: f for p, f in latest_per_month(f"{IN}/ups_by_order/*ups_by_order_*.csv").items()
+                if p.startswith("2026") and p not in ups_files}
+    totals = latest_per_month(f"{IN}/ups_by_order/*ups_period_totals_*.csv")
+    for m in sorted(set(ups_files) | set(scl_files) | set(by_order)):
+        ups = {}; noref = defaultdict(float); file_total = 0.0; note = None
+        if m in by_order:
+            keyed = defaultdict(float)
+            for r in csv.DictReader(open(by_order[m])):
+                net = float(r["ups_freight"]) + float(r["ups_return"])
+                keyed[r["currency"]] += net
+                if PAD10.match(r["so_ref"].strip()):
+                    # 10-digit Canada reference: NOT the SO number (12.17.2026: Nov ref 0000620043 is
+                    # SO-894006620043, an Aug FILTER CLUB - US order). Only the zone export, which
+                    # searches the other reference fields, finds the SO. Not checked.
+                    noref[r["currency"]] += net
+                    continue
+                k = r["so_ref"].strip()
+                x = ups.setdefault(k, [r["currency"], 0.0, 0.0])
+                x[1] += net; x[2] += float(r["shipments"])
+            yes_sr = defaultdict(float)
+            for r in csv.DictReader(open(totals[m])):
+                a = float(r["amount"]); file_total += a
+                if r["has_order"] == "yes" and r["ship_type"] in ("SHP", "RTN"):
+                    yes_sr[r["currency"]] += a
+                else:
+                    noref[r["currency"]] += a
+            for c in set(keyed) | set(yes_sr):
+                if abs(keyed[c] - yes_sr[c]) > 0.05:
+                    raise SystemExit(f"STOP {m} {c}: by-order SHP+RTN {keyed[c]:,.2f} != period totals {yes_sr[c]:,.2f}")
+            note = ("No zone file for this month: orders from ups_by_order (SHP + RTN); ADJ on orders and "
+                    "lines with no order are in 'No SO reference' (period totals), and so are Canada orders: their 10-digit "
+                    "UPS reference is not the SO number, so they wait for the zone export. 'shipments' = charge lines, not packages.")
         if m in ups_files:
             for r in csv.DictReader(open(ups_files[m])):
                 net = float(r["net_amount"]); file_total += net
@@ -72,6 +105,7 @@ def main():
                 k = key_of(r["so_ref"])
                 x = ups.setdefault(k, [r["currency"], 0.0, 0.0])
                 x[1] += net; x[2] += float(r["packages"])
+        if m in ups_files or m in by_order:
             got = sum(v[1] for v in ups.values()) + sum(noref.values())
             if abs(got - file_total) > 0.05:
                 raise SystemExit(f"STOP {m}: UPS keyed+no-ref {got:,.2f} != file {file_total:,.2f}")
@@ -90,7 +124,9 @@ def main():
         doc = {
             "meta": {
                 "month": m,
-                "ups_file": os.path.basename(ups_files[m]) if m in ups_files else None,
+                "ups_file": os.path.basename(ups_files[m]) if m in ups_files else (
+                    os.path.basename(by_order[m]) if m in by_order else None),
+                "ups_note": note,
                 "scl_file": os.path.basename(scl_files[m]) if m in scl_files else None,
                 "ns_line_files": [os.path.basename(f) for f in line_files],
                 "upc_file": os.path.basename(upc_file),

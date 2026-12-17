@@ -96,6 +96,8 @@ export function RefreshPanel() {
             {result.netsuite.orders.toLocaleString()} orders, GSV {fmt(result.netsuite.gsv)} — invoice months {result.window.map(pl).join(", ")}.
           </Note>
 
+          {result.basis.ups_note ? <Note><b>UPS basis this month:</b> {result.basis.ups_note}</Note> : null}
+
           <section>
             <h2 className="mb-2 font-semibold text-sc-navy">Coverage — {pl(result.month)}</h2>
             <table className="w-full min-w-[720px] border-collapse text-sm tabular-nums">

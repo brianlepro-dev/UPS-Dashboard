@@ -51,6 +51,8 @@ If a token is ever issued — Azure app settings `NETSUITE_ACCOUNT_ID`, `NETSUIT
 - Nothing is forced to tie: unmatched / no-GSV / unresolved amounts stay visible in every tie-out.
 
 ## Known open items
+- 12.17.2026: Nov 2026 UPS zone export not run; Oct zone file predates invoices dated 11.07–11.14 (Oct ship dates). Rerun `ups_zone_export_v5.py` for all 2026 months.
+- Canada 10-digit UPS references are not SO numbers; only the zone export's reference search is valid for Canada.
 - UPS 2341X8 weekly invoice 07/04/2026 not in `Raw UPS Files` (US Jun −353.42, Jul −356.61).
 - Saddle Creek Aug 2026 bill (102,455.27) not in the locked Aug P&L PPL — Brian to rule.
 - Saddle Creek Sep: Myerstown outbound rebuilt from Shippers + PCN tabs (`supply_chain/scl/rebuild_myerstown_outbound.py`, ties to invoice); Ontario detail vs invoice 4,112.55 reported, not allocated.

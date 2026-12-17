@@ -46,7 +46,8 @@ CANON = {
 #: Saddle Creek's billed total per month = both sites' 'Charge Validation' Total Revenue
 #: + fixed storage billed separately (run_scl / run_scl_month report). The tie-out
 #: shows any gap between the detail populations and this as its own line.
-BILL_TOTAL = {"2026-08": 102455.27, "2026-09": 233208.77, "2026-10": 338583.67}
+BILL_TOTAL = {"2026-08": 102455.27, "2026-09": 233208.77, "2026-10": 338583.67,
+              "2026-11": 524723.84}  # Nov: invoices 91799 176,361.33 + 91837 171,549.31 + storage 176,813.20 (close INPUT_LOG 12.15.2026)
 SERIES_ALIAS = {"109413": "211", "113825": "DH5i", "113828": "DH5i", "113831": "DH5i"}
 
 
