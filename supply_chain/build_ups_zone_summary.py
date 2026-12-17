@@ -14,6 +14,11 @@ Status rule (coverage = zone_file_net / ups_db_net):
   |coverage| < 5% -> "Stray lines only" (a few lines that shipped that month
   on a later invoice) ; |coverage - 1| <= 0.5% -> "Complete" ; coverage > 1.005 -> "UPS database short"
   otherwise -> "Partial"
+Month check (added 12.17.2026): *ups_db_month_totals.csv (latest) holds full.db totals per
+month (both currencies). month_db_net = that total; month_diff = zone month total - month_db_net.
+When the per-currency export is older than the month total and no longer ties to it
+(e.g. 11.05 exports before the 12.05 credits), status reads "Complete (vs month total)"
+if |month_diff| / month_db_net <= 0.5%. Months after the asOf month-end read "Month in progress".
 """
 import argparse, csv, glob, os
 from collections import defaultdict
@@ -24,7 +29,8 @@ DB = "supply_chain/inputs/ups_by_order"
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--out", default=ZD); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--out", default=ZD)
+    ap.add_argument("--inprogress", default="", help="YYYY-MM of a partial month (e.g. 2026-12)"); a = ap.parse_args()
     files = {}
     for f in sorted(glob.glob(os.path.join(ZD, "*ups_zone_by_order_*.csv"))):
         files[f[-11:-4]] = f
@@ -49,9 +55,16 @@ def main():
     for p, f in latest.items():
         for r in csv.DictReader(open(f)):
             db[(p, r["currency"])] = db.get((p, r["currency"]), 0.0) + float(r["amount"])
-    periods = sorted(p for p in ({k[0] for k in raw} | {k[0] for k in db}) if p.startswith(YEAR))
+    mt = {}
+    for f in sorted(glob.glob(os.path.join(DB, "*ups_db_month_totals.csv"))):
+        for r in csv.DictReader(open(f)): mt[r["period"]] = float(r["net_amount"])
+    zmonth = defaultdict(float)
+    for (p, c), v in raw.items(): zmonth[p] += v
+    dbmonth = defaultdict(float)
+    for (p, c), v in db.items(): dbmonth[p] += v
+    periods = sorted(p for p in ({k[0] for k in raw} | {k[0] for k in db} | set(mt)) if p.startswith(YEAR))
     with open(os.path.join(a.out, "ups_zone_coverage_2026.csv"), "w", newline="") as fh:
-        w = csv.writer(fh); w.writerow(["period", "currency", "zone_file_net", "ups_db_net", "coverage", "status"])
+        w = csv.writer(fh); w.writerow(["period", "currency", "zone_file_net", "ups_db_net", "coverage", "status", "month_db_net", "month_diff"])
         for p in periods:
             for c in ("USD", "CAD"):
                 z = round(raw.get((p, c), 0.0), 2); d = db.get((p, c))
@@ -61,7 +74,11 @@ def main():
                     st = ("No raw files" if abs(z) < 1 else
                           "Stray lines only" if cov != "" and abs(cov) < 0.05 else "Complete" if cov != "" and abs(cov - 1) <= 0.005
                           else "UPS database short" if cov != "" and cov > 1.005 else "Partial")
-                w.writerow([p, c, z, "" if d is None else d, cov, st])
+                m = mt.get(p); md = "" if m is None else round(zmonth[p] - m, 2)
+                if m is not None and p == a.inprogress: st = "Month in progress"
+                elif m is not None and abs(dbmonth.get(p, 0.0) - m) > 1 and m and abs(md) / abs(m) <= 0.005:
+                    st = "Complete (vs month total)"
+                w.writerow([p, c, z, "" if d is None else d, cov, st, "" if m is None else round(m, 2), md])
     print("wrote summary + coverage to", a.out)
 
 

@@ -51,7 +51,10 @@ If a token is ever issued — Azure app settings `NETSUITE_ACCOUNT_ID`, `NETSUIT
 - Nothing is forced to tie: unmatched / no-GSV / unresolved amounts stay visible in every tie-out.
 
 ## Known open items
-- 12.17.2026: Nov 2026 UPS zone export not run; Oct zone file predates invoices dated 11.07–11.14 (Oct ship dates). Rerun `ups_zone_export_v5.py` for all 2026 months.
+- ~~12.17.2026: Nov 2026 UPS zone export not run~~ Done 12.17.2026 (full v5 rerun; Oct and Mar–Jun refreshed, Nov/Dec added).
+- Jun −353.42 / Jul −424.80 vs full.db: 2341X8 weekly invoice dated 07/04/26 not in the raw folder.
+- Canada UPS on FILTER CLUB - US SOs (20–38% of CAD UPS $ most months) and Apr 2026 blank cseg1 on NetSuite lines — awaiting Brian.
+- Each month: run `build_ups_zone_summary.py --inprogress <current month>` and add the month's full.db totals to a new dated `ups_db_month_totals.csv`.
 - Canada 10-digit UPS references are not SO numbers; only the zone export's reference search is valid for Canada.
 - UPS 2341X8 weekly invoice 07/04/2026 not in `Raw UPS Files` (US Jun −353.42, Jul −356.61).
 - Saddle Creek Aug 2026 bill (102,455.27) not in the locked Aug P&L PPL — Brian to rule.
