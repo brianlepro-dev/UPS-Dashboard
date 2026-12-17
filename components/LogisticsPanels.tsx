@@ -71,9 +71,10 @@ export function UpsZonePanel() {
   const [per_, setPer] = useState("ALL");
   const [ch, setCh] = useState("All");
   const [series, setSeries] = useState("");
+  const [basis, setBasis] = useState("All");
   const [metric, setMetric] = useState<"per_unit" | "per_pkg" | "ups_net" | "packages">("per_unit");
 
-  const base = useMemo(() => rows.filter((r) => r.currency === cur && r.ship_type === st && (per_ === "ALL" || r.period === per_) && (ch === "All" || r.channel === ch)), [rows, cur, st, per_, ch]);
+  const base = useMemo(() => rows.filter((r) => r.currency === cur && r.ship_type === st && (per_ === "ALL" || r.period === per_) && (ch === "All" || r.channel === ch) && (basis === "All" || r.basis === basis)), [rows, cur, st, per_, ch, basis]);
   const periods = useMemo(() => [...new Set(rows.map((r) => r.period as string))].sort(), [rows]);
   const channels = useMemo(() => [...new Set(rows.filter((r) => r.currency === cur).map((r) => r.channel as string))].sort(), [rows, cur]);
   const bySeries = useMemo(() => {
@@ -106,11 +107,12 @@ export function UpsZonePanel() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-xs text-sc-grey">{data.meta.rule} Currency as billed (US = USD, Canada = CAD); no FX.</p>
-      <div className="grid grid-cols-2 gap-3 rounded border border-sc-rule bg-sc-mist p-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 rounded border border-sc-rule bg-sc-mist p-3 sm:grid-cols-3 lg:grid-cols-7">
         <Sel label="Country" value={cur} onChange={setCur} options={[["USD", "US (USD)"], ["CAD", "Canada (CAD)"]]} />
         <Sel label="Ship type" value={st} onChange={setSt} options={[["SHP", "Outbound"], ["RTN", "Returns"], ["ADJ", "Adjustments"]]} />
         <Sel label="Month" value={per_} onChange={setPer} options={[["ALL", "All months"], ...periods.map((p) => [p, pl(p)] as [string, string])]} />
         <Sel label="Channel" value={ch} onChange={setCh} options={[["All", "All channels"], ...channels.map((c) => [c, c] as [string, string])]} />
+        <Sel label="Allocation basis" value={basis} onChange={setBasis} options={[["All", "All"], ["GSV share", "GSV share"], ["units ($0 order)", "Units ($0 orders)"]]} />
         <Sel label="Item series (table)" value={pick} onChange={setSeries} options={bySeries.map((s) => [s, s] as [string, string])} />
         <Sel label="Heatmap measure" value={metric} onChange={(v) => setMetric(v as typeof metric)} options={[["per_unit", "$ per unit"], ["per_pkg", "$ per package"], ["ups_net", "UPS $"], ["packages", "Packages"]]} />
       </div>
@@ -160,7 +162,7 @@ export function UpsZonePanel() {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <MiniTable title="UPS to item series tie-out" rows={data.meta.tieout} cols={[["period", "Month"], ["currency", "Cur"], ["ups_total", "UPS $"], ["allocated", "To series"], ["unmatched", "Unmatched"], ["no_gsv", "No GSV"], ["diff", "Diff"]]} />
+        <MiniTable title="UPS to item series tie-out" rows={data.meta.tieout} cols={[["period", "Month"], ["currency", "Cur"], ["ups_total", "UPS $"], ["allocated", "To series (GSV)"], ["zero_gsv_by_units", "$0 orders (units)"], ["unmatched", "Unmatched"], ["no_gsv", "No GSV"], ["diff", "Diff"]]} />
         <MiniTable title="Zone files vs UPS database" rows={data.meta.coverage ?? []} cols={[["period", "Month"], ["currency", "Cur"], ["zone_file_net", "Zone files $"], ["ups_db_net", "UPS db $"], ["status", "Status"]]} />
       </section>
       <p className="text-xs text-sc-grey">Source: {data.meta.source}</p>

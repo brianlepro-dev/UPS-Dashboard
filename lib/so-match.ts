@@ -36,7 +36,7 @@ export type FlagCode =
 export const FLAG_TEXT: Record<FlagCode, { source: "UPS" | "Saddle Creek"; label: string; kind: "mismatch" | "change" | "info" }> = {
   UPS_NOT_IN_NS: { source: "UPS", label: "UPS order not found in NetSuite (portal: UNMATCHED)", kind: "mismatch" },
   UPS_NOW_FOUND: { source: "UPS", label: "Portal shows UNMATCHED, NetSuite now has the order", kind: "change" },
-  UPS_NO_GSV: { source: "UPS", label: "NetSuite order has no GSV (cannot split)", kind: "mismatch" },
+  UPS_NO_GSV: { source: "UPS", label: "$0 sales order: split by units, not GSV (Brian 12.17.2026)", kind: "info" },
   UPS_LINES_CHANGED: { source: "UPS", label: "NetSuite lines changed since the portal split ($ that would move between items)", kind: "change" },
   UPS_OUTSIDE_WINDOW: { source: "UPS", label: "Not invoiced in the pull window (portal match kept)", kind: "info" },
   SCL_NOT_IN_NS: { source: "Saddle Creek", label: "Saddle Creek order not found in NetSuite", kind: "mismatch" },

@@ -20,13 +20,13 @@ def encode(rows, dims, meas, meta):
 def main():
     agg = defaultdict(lambda: [0.0, 0.0, 0.0])
     for r in csv.DictReader(open(f"{IN}/ups_sku/ups_sku_zone_2026.csv")):
-        k = (r["period"], r["currency"], r["ship_type"], r["zone"], r["channel"], r["series"])
+        k = (r["period"], r["currency"], r["ship_type"], r["zone"], r["channel"], r["series"], r.get("basis", ""))
         a = agg[k]; a[0] += float(r["packages_alloc"]); a[1] += float(r["ups_net"]); a[2] += float(r["units"])
-    rows = [dict(zip(("period", "currency", "ship_type", "zone", "channel", "series"), k),
+    rows = [dict(zip(("period", "currency", "ship_type", "zone", "channel", "series", "basis"), k),
                  packages=round(v[0], 3), ups_net=round(v[1], 4), units=round(v[2], 2)) for k, v in agg.items()]
-    ups = encode(rows, ["period", "currency", "ship_type", "zone", "channel", "series"], ["packages", "ups_net", "units"],
+    ups = encode(rows, ["period", "currency", "ship_type", "zone", "channel", "series", "basis"], ["packages", "ups_net", "units"],
                  {"source": "supply_chain/inputs/ups_sku/ups_sku_zone_2026.csv (build_ups_sku.py)",
-                  "rule": "UPS $ per sales order split across the order's items by GSV share (Brian 11.05.2026); packages split the same way; units counted once per order in the month/zone with most outbound $.",
+                  "rule": "UPS $ per sales order split across the order's items by GSV share (Brian 11.05.2026); $0 sales orders split by units instead, tagged 'units ($0 order)' (Brian 12.17.2026); packages split the same way; units counted once per order in the month/zone with most outbound $.",
                   "tieout": list(csv.DictReader(open(f"{IN}/ups_sku/ups_sku_tieout_2026.csv"))),
                   "coverage": list(csv.DictReader(open(f"{IN}/ups_zone/ups_zone_coverage_2026.csv")))})
     json.dump(ups, open(f"{OUT}/ups_series_zone.json", "w"), separators=(",", ":"))

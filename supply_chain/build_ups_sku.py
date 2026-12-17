@@ -18,7 +18,10 @@ Rules (each one counted in the tie-out, nothing dropped):
   3. UPS $ and packages on the SO are split by that share. Packages therefore
      become fractional ("allocated packages").
   4. SO not found in NetSuite -> bucket "UNMATCHED". SO found but total GSV <= 0
-     (free replacement, fully discounted) -> bucket "NO GSV". Never spread.
+     ($0 sales order): split by the order's UNITS instead (Brian 12.17.2026: "Yes"
+     to "split their UPS freight across the order's items by units"), tagged
+     basis = "units ($0 order)" so the GSV-split figures stay visible on their own.
+     A $0 order with no units either -> bucket "NO GSV".
   5. Units for $/unit: an SO's SKU units are counted ONCE, in the month and zone
      that carry most of its outbound (SHP) UPS $ — so a two-shipment order
      does not double its units.
@@ -27,9 +30,9 @@ Rules (each one counted in the tie-out, nothing dropped):
   7. Currency kept as billed (US accounts USD, Canada accounts CAD). No FX.
 
 Outputs:
-  ups_sku_zone_2026.csv   period, currency, ship_type, zone, channel, item, series,
+  ups_sku_zone_2026.csv   period, currency, ship_type, zone, channel, item, series, basis,
                           packages_alloc, ups_net, units
-  ups_sku_tieout_2026.csv period, currency, ups_total, allocated, unmatched, no_gsv, diff
+  ups_sku_tieout_2026.csv period, currency, ups_total, allocated, zero_gsv_by_units, unmatched, no_gsv, diff
 """
 import argparse, csv, glob, os, re
 from collections import defaultdict
@@ -50,6 +53,7 @@ CANON = {
 #: so series here match the P&L: 109413 -> "211"; 113825/113828/113831 -> "DH5i".
 SERIES_ALIAS = {"109413": "211", "113825": "DH5i", "113828": "DH5i", "113831": "DH5i"}
 PAD10 = re.compile(r"^\d{10}$")
+ZERO = "units ($0 order)"  # basis tag, Brian 12.17.2026
 
 
 def latest_per_month(pattern):
@@ -105,42 +109,55 @@ def main():
         lines = so.get(k)
         base = (r["period"], r["currency"], r["ship_type"], r["zone"])
         if not lines:
-            out[base + ("UNMATCHED", "UNMATCHED", "UNMATCHED")][1] += net
-            out[base + ("UNMATCHED", "UNMATCHED", "UNMATCHED")][0] += pk
+            out[base + ("UNMATCHED", "UNMATCHED", "UNMATCHED", "")][1] += net
+            out[base + ("UNMATCHED", "UNMATCHED", "UNMATCHED", "")][0] += pk
             t["unmatched"] += net; continue
         g = sum(v[0] for v in lines.values())
         if g <= 0:
-            out[base + ("NO GSV", "NO GSV", "NO GSV")][1] += net
-            out[base + ("NO GSV", "NO GSV", "NO GSV")][0] += pk
-            t["no_gsv"] += net; continue
+            un = sum(v[1] for v in lines.values())
+            if un <= 0:
+                out[base + ("NO GSV", "NO GSV", "NO GSV", "")][1] += net
+                out[base + ("NO GSV", "NO GSV", "NO GSV", "")][0] += pk
+                t["no_gsv"] += net; continue
+            for (item, c1), (_g, u) in lines.items():
+                sh = u / un
+                ch = CANON.get(seg.get(c1, ""), seg.get(c1, f"cseg1 {c1}"))
+                o = out[base + (ch, item, items.get(item, {}).get("series", ""), ZERO)]
+                o[0] += pk * sh; o[1] += net * sh
+                t["zero_gsv_by_units"] += net * sh
+            continue
         for (item, c1), (gsv, _u) in lines.items():
             sh = gsv / g
             ch = CANON.get(seg.get(c1, ""), seg.get(c1, f"cseg1 {c1}"))
-            o = out[base + (ch, item, items.get(item, {}).get("series", ""))]
+            o = out[base + (ch, item, items.get(item, {}).get("series", ""), "GSV share")]
             o[0] += pk * sh; o[1] += net * sh
             t["allocated"] += net * sh
     for k, (p, cur, z) in home.items():
         lines = so.get(k)
-        if not lines or sum(v[0] for v in lines.values()) <= 0:
+        if not lines:
+            continue
+        zero = sum(v[0] for v in lines.values()) <= 0
+        if zero and sum(v[1] for v in lines.values()) <= 0:
             continue
         for (item, c1), (_g, u) in lines.items():
             ch = CANON.get(seg.get(c1, ""), seg.get(c1, f"cseg1 {c1}"))
-            out[(p, cur, "SHP", z, ch, item, items.get(item, {}).get("series", ""))][2] += u
+            out[(p, cur, "SHP", z, ch, item, items.get(item, {}).get("series", ""), ZERO if zero else "GSV share")][2] += u
 
     with open(f"{a.out}/ups_sku_zone_2026.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["period", "currency", "ship_type", "zone", "channel", "item_id", "item", "series", "packages_alloc", "ups_net", "units"])
+        w.writerow(["period", "currency", "ship_type", "zone", "channel", "item_id", "item", "series", "basis", "packages_alloc", "ups_net", "units"])
         for k in sorted(out):
-            p, cur, st, z, ch, item, ser = k
+            p, cur, st, z, ch, item, ser, basis = k
             pk, net, u = out[k]
             name = items.get(item, {}).get("itemid", item)
-            w.writerow([p, cur, st, z, ch, item, name, ser, round(pk, 4), round(net, 6), round(u, 4)])
+            w.writerow([p, cur, st, z, ch, item, name, ser, basis, round(pk, 4), round(net, 6), round(u, 4)])
     with open(f"{a.out}/ups_sku_tieout_2026.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["period", "currency", "ups_total", "allocated", "unmatched", "no_gsv", "diff"])
+        w.writerow(["period", "currency", "ups_total", "allocated", "zero_gsv_by_units", "unmatched", "no_gsv", "diff"])
         for (p, cur), t in sorted(tie.items()):
-            d = t["ups_total"] - t["allocated"] - t["unmatched"] - t["no_gsv"]
-            w.writerow([p, cur, round(t["ups_total"], 2), round(t["allocated"], 2), round(t["unmatched"], 2), round(t["no_gsv"], 2), round(d, 2)])
+            d = t["ups_total"] - t["allocated"] - t["zero_gsv_by_units"] - t["unmatched"] - t["no_gsv"]
+            w.writerow([p, cur, round(t["ups_total"], 2), round(t["allocated"], 2), round(t["zero_gsv_by_units"], 2),
+                        round(t["unmatched"], 2), round(t["no_gsv"], 2), round(d, 2)])
             if abs(d) > 0.05:
                 raise SystemExit(f"TIE FAILED {p} {cur}: {d}")
     print(f"rows={len(out):,} -> {a.out}")
