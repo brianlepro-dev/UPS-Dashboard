@@ -5,7 +5,7 @@ import payload from "@/data/supply-chain/scl_series.json";
 /** GET /api/supply-chain/scl — see supply_chain/build_portal_data.py. Same sign-in gate as the app. */
 export async function GET() {
   const session = await auth();
-  const anyLinked = session?.linked?.microsoft || session?.linked?.asana;
+  const anyLinked = session?.linked?.microsoft;
   if (!session || !anyLinked) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }

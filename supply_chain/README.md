@@ -4,13 +4,13 @@
 and Return Ship (GL 5077) in $ and $/unit, by **SKU × channel × month**.
 
 **Where:**
-- Web page: `/supply-chain` in this app (same sign-in as the Matrix; link in the header).
+- Web page: `/supply-chain` in this repo's app (UPS-Dashboard; Microsoft sign-in). Moved from Brian-blueair 12.18.2026.
 - Shareable dashboard: claude.ai artifact "Supply Chain Unit Cost" (private until shared).
 
 ## Source (no new allocation logic)
 `Data Spine` tab of the latest LOCKED close workbook
-(`blueair_pnl/baseline/MM.DD.YYYY - PL by Channel & SKU - FINAL (LOCKED).xlsx`,
-branch `claude/financial-close-setup-t7al79`). Every cost is read exactly as the
+(`blueair_pnl/baseline/MM.DD.YYYY - PL by Channel & SKU - FINAL (LOCKED).xlsx`, finance repo
+`blueair-pnl-item-series`), copied into `supply_chain/inputs/pnl_spine/` at each lock (RUNBOOK step 2.0). Every cost is read exactly as the
 close allocated it under `blueair_pnl/docs/BUILD_SPEC.md`.
 
 ## Formula (one rule everywhere)

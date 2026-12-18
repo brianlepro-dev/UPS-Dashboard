@@ -34,6 +34,7 @@ export interface UnitCostMeta {
   source_tab: string;
   source_repo_path: string;
   source_branch: string;
+  copied_to?: string | null;
   built_utc: string;
   periods: string[];
   basis: string;

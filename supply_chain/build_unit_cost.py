@@ -27,7 +27,6 @@ import os
 from collections import defaultdict
 from datetime import datetime, timezone
 
-import openpyxl
 
 SHEET = "Data Spine"
 HEADER_ROW = 2  # row 1 is a banner/note row in the locked files
@@ -51,7 +50,32 @@ CSV_KEYS = {"units": "units", "freight_out": "freight_out", "ppl": "ppl",
             "freight_in": "freight_in", "return_ship": "return_ship"}
 
 
+def locked_name(path: str) -> str:
+    """Name of the LOCKED workbook: itself, or the 'Source File' recorded in the CSV copy."""
+    if not path.lower().endswith(".csv"):
+        return os.path.basename(path)
+    with open(path, newline="") as fh:
+        return next(csv.DictReader(fh))["Source File"]
+
+
+def read_spine_csv(path: str):
+    """The Data Spine copied into this repo by export_locked_spine.py (same headers + Source Row)."""
+    rows = []
+    for r in csv.DictReader(open(path, newline="")):
+        if r["Period"] in (None, ""):
+            continue
+        rec = {k: str(r[h]).strip() for h, k in DIMS.items()}
+        for h, k in MEASURES.items():
+            rec[k] = round(float(r[h] or 0), 6)
+        rec["src_row"] = int(r["Source Row"])
+        rows.append(rec)
+    return rows
+
+
 def read_spine(path: str):
+    if path.lower().endswith(".csv"):
+        return read_spine_csv(path)
+    import openpyxl
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     ws = wb[SHEET]
     header = None
@@ -115,7 +139,7 @@ def tie_to_csv(rows, csv_paths):
     return results
 
 
-def encode(rows, source_file, ties):
+def encode(rows, source_file, ties, source_ref="claude/financial-close-setup-t7al79"):
     dims = list(DIMS.values())
     dicts = {d: sorted({r[d] for r in rows}) for d in dims}
     idx = {d: {v: i for i, v in enumerate(dicts[d])} for d in dims}
@@ -125,10 +149,11 @@ def encode(rows, source_file, ties):
     return {
         "meta": {
             "title": "Supply Chain Unit Cost - Freight & PPL",
-            "source_file": os.path.basename(source_file),
+            "source_file": locked_name(source_file),
             "source_tab": SHEET,
-            "source_repo_path": "blueair_pnl/baseline/" + os.path.basename(source_file),
-            "source_branch": "claude/financial-close-setup-t7al79",
+            "source_repo_path": "blueair_pnl/baseline/" + locked_name(source_file),
+            "source_branch": source_ref,
+            "copied_to": source_file if source_file.lower().endswith(".csv") else None,
             "built_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "periods": sorted(tot),
             "basis": "USD, management basis, unaudited. NetSuite acct 66616 (US).",
@@ -157,6 +182,8 @@ def main():
     ap.add_argument("workbook")
     ap.add_argument("--check-csv", nargs="*", default=[])
     ap.add_argument("--out", default="data/supply-chain/unit_cost.json")
+    ap.add_argument("--source-ref", default="claude/financial-close-setup-t7al79",
+                    help="repo/branch @ commit the LOCKED workbook came from (logged in INPUT_LOG.md)")
     ap.add_argument("--overlay", help="PPL overlay rows (build_scl_overlay.py): added AFTER the tie-out, tagged, src_row 0")
     a = ap.parse_args()
     all_rows = read_spine(a.workbook)
@@ -169,7 +196,7 @@ def main():
                          "item": r["item"], "period": r["period"], "units": 0.0, "freight_out": 0.0,
                          "ppl": float(r["ppl"]), "freight_in": 0.0, "return_ship": 0.0, "src_row": 0})
             overlay_tot[r["period"]] = round(overlay_tot.get(r["period"], 0.0) + float(r["ppl"]), 2)
-    out = encode(rows, a.workbook, ties)
+    out = encode(rows, a.workbook, ties, a.source_ref)
     out["meta"]["overlay"] = {"source": "Saddle Creek bill (GL 5040 order-level), Brian 11.06.2026: 'I want you to use the bill.' Rows with spine row 0.",
                               "ppl_added_by_period": overlay_tot} if overlay_tot else None
     out["meta"]["spine_rows_read"] = len(all_rows)

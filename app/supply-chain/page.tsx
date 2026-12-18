@@ -11,7 +11,7 @@ export const metadata = {
 
 export default async function SupplyChainPage() {
   const session = await auth();
-  const anyLinked = session?.linked?.microsoft || session?.linked?.asana;
+  const anyLinked = session?.linked?.microsoft;
   if (!session || !anyLinked) {
     return <SignIn available={getProviderAvailability()} />;
   }

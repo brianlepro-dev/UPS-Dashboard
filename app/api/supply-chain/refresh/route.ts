@@ -30,7 +30,7 @@ function newest(a: RefreshResult | null, b: RefreshResult | null) {
 
 async function who() {
   const session = await auth();
-  const anyLinked = session?.linked?.microsoft || session?.linked?.asana;
+  const anyLinked = session?.linked?.microsoft;
   if (!session || !anyLinked) return null;
   const email = (session.user?.email ?? "").toLowerCase();
   const allowed = (process.env.SUPPLY_CHAIN_REFRESH_USERS ?? "")

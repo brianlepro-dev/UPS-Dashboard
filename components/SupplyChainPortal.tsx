@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { api, RequestError } from "@/lib/client";
 import {
   MEASURES,
@@ -222,12 +221,6 @@ function Portal({ payload }: { payload: UnitCostPayload }) {
           >
             Export CSV (with formulas)
           </button>
-          <Link
-            href="/"
-            className="rounded border border-sc-rule px-3 py-1.5 text-sc-blue hover:bg-sc-mist"
-          >
-            ← Matrix
-          </Link>
         </div>
       </header>
 
@@ -405,7 +398,7 @@ function Portal({ payload }: { payload: UnitCostPayload }) {
           <h3 className="mb-1 text-sm font-semibold text-sc-blue">Source &amp; tie-out</h3>
           <p>
             <b className="text-sc-navy">Source:</b> {meta.source_file} → “{meta.source_tab}” tab
-            ({meta.source_repo_path}, branch {meta.source_branch}). Rows read{" "}
+            ({meta.source_repo_path}, {meta.source_branch}{meta.copied_to ? <>; copy in this repo: {meta.copied_to}</> : null}). Rows read{" "}
             {meta.spine_rows_read.toLocaleString()}; {meta.rows_dropped_all_zero.toLocaleString()}{" "}
             dropped (zero units and zero on all four lines, e.g. GL 5008 IEEPA JE-only rows).
           </p>

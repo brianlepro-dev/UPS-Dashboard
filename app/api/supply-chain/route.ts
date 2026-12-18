@@ -9,7 +9,7 @@ import payload from "@/data/supply-chain/unit_cost.json";
  */
 export async function GET() {
   const session = await auth();
-  const anyLinked = session?.linked?.microsoft || session?.linked?.asana;
+  const anyLinked = session?.linked?.microsoft;
   if (!session || !anyLinked) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }

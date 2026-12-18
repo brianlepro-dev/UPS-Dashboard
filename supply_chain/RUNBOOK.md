@@ -1,7 +1,9 @@
 # Supply Chain portal — monthly refresh runbook
 
 Run after the month's P&L close is **LOCKED** — always the newest locked file for the month, including any `RESTATED` one (`blueair_pnl/baseline/MM.DD.YYYY - PL by Channel & SKU - FINAL (LOCKED).xlsx`
-on branch `claude/financial-close-setup-t7al79`). About 15 minutes of Brian's time; Claude does the rest.
+in the finance build — repo `blueair-pnl-item-series` since 12.17.2026; earlier on Brian-blueair branch `pnl-finance-build`).
+This repo (`UPS-Dashboard`, Brian 12.18.2026) does **not** link to the finance repo live: at each lock the Data Spine is
+**copied in** as CSV (step 2.0), with the source commit logged in `inputs/INPUT_LOG.md`. About 15 minutes of Brian's time; Claude does the rest.
 Every step has a tie-out; a step that does not tie stops the refresh.
 
 ## 1. Brian — on the Logistics machine (folder with `full.db`, `Raw UPS Files`)
@@ -19,17 +21,18 @@ Every step has a tie-out; a step that does not tie stops the refresh.
 
 | # | Command | Tie-out (must hold) |
 |---|---|---|
-| 1 | `python supply_chain/build_unit_cost.py "<locked.xlsx>" --check-csv <spine.csv for each closed month>` | Every month's units + 4 cost lines = locked spine CSV, diff ≤ $0.05 (script stops otherwise). |
+| 0 | From a read-only checkout of the finance repo: `python supply_chain/export_locked_spine.py "<locked.xlsx>"` → `inputs/pnl_spine/MM.DD.YYYY - data_spine.csv`; copy `blueair_pnl/secondary_inputs/<M>/spine.csv` → `inputs/pnl_spine/<M> spine.csv`. Log file + commit in `INPUT_LOG.md`. | Row count printed = Data Spine rows with a Period. |
+| 1 | `python supply_chain/build_unit_cost.py "supply_chain/inputs/pnl_spine/MM.DD.YYYY - data_spine.csv" --check-csv supply_chain/inputs/pnl_spine/*spine.csv --overlay supply_chain/inputs/scl_sku/ppl_overlay.csv --source-ref "<repo> <branch> @ <commit>"` | Every month's units + 4 cost lines = locked spine CSV, diff ≤ $0.05 (script stops otherwise). |
 | 2 | NetSuite pull of SO × item lines for the new invoice month (packed SuiteQL, one call; see `supply_chain/ns_so_lines_unpack.py`) + item master if new items. | Month GSV vs locked spine GSV within 1%. |
 | 3 | Archive Brian's files under `supply_chain/inputs/` (`MM.DD.YYYY - name`), log them in `inputs/INPUT_LOG.md`. | Raw UPS invoices are never committed (consignee PII). |
 | 4 | `python supply_chain/build_ups_zone_summary.py` | Coverage table: each month/currency "Complete" (zone files = full.db within 0.5%). |
 | 5 | `python supply_chain/build_ups_sku.py` | Tie-out: allocated + unmatched + no GSV = UPS total, diff 0.00 (script stops otherwise). |
-| 6 | `python supply_chain/scl/run_scl_month.py --close <blueair_pnl> --period <M> --ontario <xlsx> --myerstown <xlsx> --out supply_chain/inputs/scl/<M>` then `python supply_chain/build_scl_sku.py` (if a site's Charge Details has no outbound rows, rebuild them with `supply_chain/scl/rebuild_myerstown_outbound.py <xlsx> <M> <out> <SITE>` — it stops unless it ties to the invoice; add the month's bill to `BILL_TOTAL`) | SCL invoice total = close's SCL figure; order-level resolved ≥ 99%; detail-vs-invoice breaks listed, not plugged. |
+| 6 | (needs the finance repo's `blueair_pnl` checkout for `pnl/scl.py`, or copy its `scl_order_grain` / `scl_summary` close outputs into `inputs/scl/<M>/` as done for Nov) `python supply_chain/scl/run_scl_month.py --close <blueair_pnl> --period <M> --ontario <xlsx> --myerstown <xlsx> --out supply_chain/inputs/scl/<M>` then `python supply_chain/build_scl_sku.py` (if a site's Charge Details has no outbound rows, rebuild them with `supply_chain/scl/rebuild_myerstown_outbound.py <xlsx> <M> <out> <SITE>` — it stops unless it ties to the invoice; add the month's bill to `BILL_TOTAL`) | SCL invoice total = close's SCL figure; order-level resolved ≥ 99%; detail-vs-invoice breaks listed, not plugged. |
 | 7 | `python supply_chain/build_so_match.py` (keys for the portal's NetSuite check) | Each month: UPS keyed + no-ref $ = the month's zone file total (script stops otherwise). |
 | 8 | Upload the refreshed CSVs to the dashboard datasets; regenerate `data/supply-chain/*.json` for the web page; commit + push. | Dashboard check reads clean. |
 
 ## Refresh from NetSuite (portal tab "NetSuite check")
-Any time, from `/supply-chain`: pick the UPS ship month, press **Refresh from NetSuite**. The server pulls live SO x item
+Any time, from the dashboard (`/supply-chain`): pick the UPS ship month, press **Refresh from NetSuite**. The server pulls live SO x item
 lines for invoice months M-1..M+2 (same query as step 2) and flags where they do not match the UPS and Saddle Creek orders:
 UPS order not in NetSuite · NetSuite order has no GSV · NetSuite lines changed since the portal split ($ that would move) ·
 Saddle Creek order not in NetSuite · Saddle Creek UPC not on the order · units picked (OB25) ≠ NetSuite invoiced units.
